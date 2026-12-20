@@ -1,0 +1,5 @@
+# `redocly lint` settings. Lease and LeaseHeader describe the inside of the JWS, so no operation references them.
+extends:
+  - recommended
+rules:
+  no-unused-components: off

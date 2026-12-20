@@ -1,0 +1,58 @@
+{
+  "$comment": "Everything a deployment needs except its two secrets. This is the Kurkik configuration; replace it with your own (docs/configuration.md). Nothing here is secret: Polar organization and benefit ids only identify what a licence key must belong to.",
+  "lease_typ": "kurkik-lease+jwt",
+  "page": {
+    "title": "Kurkik offline keys",
+    "lede": "Get an offline key for Kurkik CLI and Kurkik Review from the license key you bought on polar.sh. Use it on machines and in pipelines that never reach the internet.",
+    "welcome": "Thanks for buying Kurkik.",
+    "key_placeholder": "KURKIK-CLI-…",
+    "file_name": "kurkik-offline-key.txt",
+    "lease_env": "KURKIK_LICENSE_LEASE",
+    "lease_file_env": "KURKIK_LICENSE_LEASE_FILE",
+    "env_reader": "Kurkik CLI and Review"
+  },
+  "products": {
+    "all": { "name": "All Products Pack: Kurkik CLI and Kurkik Review", "set_commands": ["kurkik licence set", "kurkik-review licence set"] },
+    "review": { "name": "Kurkik Review", "set_commands": ["kurkik-review licence set"] },
+    "cli": { "name": "Kurkik CLI", "set_commands": ["kurkik licence set"] },
+    "asyncapi": { "name": "AsyncAPI plugin for JetBrains IDEs", "set_commands": [] }
+  },
+  "environments": {
+    "sandbox": {
+      "POLAR_API": "https://sandbox-api.polar.sh",
+      "POLAR_ORG_ID": "75844dcd-a094-4c5c-b8e0-c5773ab845c4",
+      "POLAR_VERSION": "2027-01",
+      "PORTAL_URL": "https://sandbox.polar.sh/pavel-bodiachevskii-ie/portal",
+      "LEASE_TTL": "15d",
+      "PAST_DUE_TTL": "3d",
+      "OFFLINE_TTL_MONTHLY": "15d",
+      "OFFLINE_TTL_YEARLY": "90d",
+      "KID": "sandbox-2026-12",
+      "PRODUCTS": {
+        "KURKIK-ALL": { "product": "all", "benefit_id": "5d8a2306-b58e-43b4-ae8f-4d63a7c11739" },
+        "ASYNCAPI": { "product": "asyncapi", "benefit_id": "4d8d47fe-caef-4f94-9242-1c7b9d12119c" },
+        "KURKIK-REVIEW": { "product": "review", "benefit_id": "a169bcfc-b344-48aa-b265-83fd1887ffc9" },
+        "KURKIK-CLI": { "product": "cli", "benefit_id": "697fe6fa-eb53-405a-9ee1-31986819c621" }
+      },
+      "OFFLINE_PRODUCTS": "all,review,cli"
+    },
+    "production": {
+      "POLAR_API": "https://api.polar.sh",
+      "POLAR_ORG_ID": "a3f6430b-c61d-4311-91a6-2a82391b9a17",
+      "POLAR_VERSION": "2027-01",
+      "PORTAL_URL": "https://polar.sh/pavel-bodiachevskii-ie/portal",
+      "LEASE_TTL": "15d",
+      "PAST_DUE_TTL": "3d",
+      "OFFLINE_TTL_MONTHLY": "15d",
+      "OFFLINE_TTL_YEARLY": "90d",
+      "KID": "production-REPLACE-ME",
+      "PRODUCTS": {
+        "KURKIK-ALL": { "product": "all", "benefit_id": "3fc38087-11ee-4a3a-b1c2-60775026cb0f" },
+        "ASYNCAPI": { "product": "asyncapi", "benefit_id": "bccfaabd-0b17-4dea-807f-1f1b71e7e413" },
+        "KURKIK-REVIEW": { "product": "review", "benefit_id": "a4834269-7614-4e75-a1a8-9fd891fc790a" },
+        "KURKIK-CLI": { "product": "cli", "benefit_id": "d62c4553-1f14-4d04-9a5e-1bb7566e75cb" }
+      },
+      "OFFLINE_PRODUCTS": "all,review,cli"
+    }
+  }
+}

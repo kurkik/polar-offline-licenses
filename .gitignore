@@ -1,0 +1,8 @@
+node_modules/
+.netlify/
+coverage/
+*.private
+*.pem
+.env
+.env.*
+.DS_Store

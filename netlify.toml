@@ -1,0 +1,22 @@
+# On Netlify: one static page (public/) and three functions (netlify/functions/).
+# One site per environment. Site variables: LICENSE_ENV, POLAR_READ_TOKEN and SIGNING_KEY (docs/deploying.md).
+# The rest of the configuration is licensing.config.json.
+
+[build]
+  publish = "public"
+  command = ""
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+    Referrer-Policy = "no-referrer"
+    X-Content-Type-Options = "nosniff"
+    Permissions-Policy = "interest-cohort=()"

@@ -1,0 +1,172 @@
+arazzo: 1.0.1
+info:
+  title: Issuing an offline key from a Polar.sh license key
+  version: 1.0.0
+  summary: The Polar.sh calls behind POST /v1/lease, and how a customer or product gets an offline key.
+  description: |
+    Two workflows.
+
+    - `issueLease` is what the server does for every `POST /v1/lease`: three Polar.sh calls, then local work
+      (expiry, signing) that no API describes; see docs/issuing.md.
+    - `getOfflineKey` is what the offline-key page and products do: one call to this server.
+
+    Polar.sh publishes its OpenAPI document at https://api.polar.sh/openapi.json. The sandbox
+    (https://sandbox-api.polar.sh) serves the same API. Every Polar call sends the `Polar-Version` header
+    (`POLAR_VERSION`, currently 2027-01).
+sourceDescriptions:
+  - name: polar
+    url: https://api.polar.sh/openapi.json
+    type: openapi
+  - name: offlineLicenses
+    url: ./openapi.yaml
+    type: openapi
+workflows:
+  - workflowId: issueLease
+    summary: Validate a license key with Polar.sh and find how long it may be used offline
+    description: |
+      Run by the server; the product code and `benefit_id` come from the key's prefix (`PRODUCTS` in
+      licensing.config.json). A license key that is unknown, revoked, disabled or belongs to another organization or
+      benefit ends the workflow at step 1 with `no_access`.
+    inputs:
+      type: object
+      required: [key, organization_id, benefit_id, polar_read_token, polar_version]
+      properties:
+        key:
+          type: string
+          description: The customer's license key, e.g. KURKIK-REVIEW-….
+        organization_id:
+          type: string
+          description: POLAR_ORG_ID.
+        benefit_id:
+          type: string
+          description: The license-key benefit of the product the prefix names.
+        polar_read_token:
+          type: string
+          description: POLAR_READ_TOKEN, an organization access token with benefits:read and subscriptions:read only.
+        polar_version:
+          type: string
+          description: POLAR_VERSION.
+    steps:
+      - stepId: validateKey
+        description: |
+          Polar checks the key against the organization and the benefit. No token: this is the customer-portal endpoint
+          Polar provides for exactly this. 404 `ResourceNotFound` means no access (server answers 403); a bare 404 (a
+          retired Polar-Version) or a 422 about anything but `key` is treated as an upstream failure (502).
+        operationPath: "{$sourceDescriptions.polar.url}#/paths/~1v1~1customer-portal~1license-keys~1validate/post"
+        parameters:
+          - name: Polar-Version
+            in: header
+            value: $inputs.polar_version
+        requestBody:
+          contentType: application/json
+          payload:
+            key: $inputs.key
+            organization_id: $inputs.organization_id
+            benefit_id: $inputs.benefit_id
+        successCriteria:
+          - condition: $statusCode == 200
+        onFailure:
+          - name: noAccess
+            type: end
+            criteria:
+              - condition: $statusCode == 404
+        outputs:
+          license_key_id: $response.body#/id
+          customer_id: $response.body#/customer_id
+          customer_name: $response.body#/customer/name
+          customer_email: $response.body#/customer/email
+      - stepId: listGrants
+        description: |
+          The customer's granted benefits. The server reads every page (limit 100) and keeps only grants of
+          `benefit_id` that are granted and not revoked. No such grant: no access (403).
+        operationPath: "{$sourceDescriptions.polar.url}#/paths/~1v1~1benefit-grants~1/get"
+        parameters:
+          - name: Authorization
+            in: header
+            value: "Bearer {$inputs.polar_read_token}"
+          - name: Polar-Version
+            in: header
+            value: $inputs.polar_version
+          - name: organization_id
+            in: query
+            value: $inputs.organization_id
+          - name: customer_id
+            in: query
+            value: $steps.validateKey.outputs.customer_id
+          - name: is_granted
+            in: query
+            value: true
+          - name: limit
+            in: query
+            value: 100
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          grants: $response.body#/items
+          first_subscription_id: $response.body#/items/0/subscription_id
+      - stepId: getSubscription
+        description: |
+          Repeated for every kept grant that has a `subscription_id` (Arazzo has no loop; the first one is shown).
+          A grant without one (an order or a manual grant) needs no call and counts as `manual`. A subscription Polar
+          no longer has (404) is ignored. The fields used: status, current_period_end, trial_end,
+          cancel_at_period_end, pause_at_period_end, ends_at, recurring_interval. The server then computes the expiry
+          of each grant, takes the latest, and signs the lease; see docs/issuing.md.
+        operationPath: "{$sourceDescriptions.polar.url}#/paths/~1v1~1subscriptions~1{id}/get"
+        parameters:
+          - name: id
+            in: path
+            value: $steps.listGrants.outputs.first_subscription_id
+          - name: Authorization
+            in: header
+            value: "Bearer {$inputs.polar_read_token}"
+          - name: Polar-Version
+            in: header
+            value: $inputs.polar_version
+        successCriteria:
+          - condition: $statusCode == 200
+        outputs:
+          status: $response.body#/status
+          current_period_end: $response.body#/current_period_end
+          trial_end: $response.body#/trial_end
+          ends_at: $response.body#/ends_at
+          recurring_interval: $response.body#/recurring_interval
+    outputs:
+      license_key_id: $steps.validateKey.outputs.license_key_id
+      customer_name: $steps.validateKey.outputs.customer_name
+      customer_email: $steps.validateKey.outputs.customer_email
+      subscription_status: $steps.getSubscription.outputs.status
+  - workflowId: getOfflineKey
+    summary: A customer (through the offline-key page) or a product gets a lease
+    description: |
+      The page sends `offline: true` and shows the result for the customer to copy, download or store in a product.
+      Products renewing in the background leave `offline` out. What to do with each answer: docs/validating.md.
+    inputs:
+      type: object
+      required: [key]
+      properties:
+        key:
+          type: string
+        offline:
+          type: boolean
+          default: true
+    steps:
+      - stepId: issue
+        operationId: $sourceDescriptions.offlineLicenses.issueLease
+        requestBody:
+          contentType: application/json
+          payload:
+            key: $inputs.key
+            offline: $inputs.offline
+        successCriteria:
+          - condition: $statusCode == 200
+        onFailure:
+          - name: refused
+            type: end
+            criteria:
+              - condition: $statusCode == 400 || $statusCode == 403
+        outputs:
+          lease: $response.body#/lease
+          expires_at: $response.body#/expires_at
+    outputs:
+      lease: $steps.issue.outputs.lease
+      expires_at: $steps.issue.outputs.expires_at

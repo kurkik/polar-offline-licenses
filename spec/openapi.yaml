@@ -1,0 +1,274 @@
+openapi: 3.1.1
+info:
+  title: Polar offline license server
+  version: 1.0.0
+  summary: Turns a Polar.sh license key into a short-lived, Ed25519-signed offline key.
+  description: |
+    Stateless: nothing is stored and no request body is logged. The server asks Polar.sh whether the license key still
+    grants its product, works out how long the answer may be trusted offline, and signs that as a compact JWS (the
+    "lease", also called the offline key). Products verify the lease locally with the public key they embed.
+
+    How the server talks to Polar is described as an Arazzo workflow in `issue-offline-key.arazzo.yaml`.
+    The lease format and how products check it: `docs/offline-key-format.md` and `docs/validating.md`.
+  license:
+    name: Apache-2.0
+    identifier: Apache-2.0
+security: []
+servers:
+  - url: https://license.pavelon.dev
+    description: Kurkik, production
+  - url: https://license-sandbox.pavelon.dev
+    description: Kurkik, sandbox (Polar sandbox)
+tags:
+  - name: lease
+    description: Issue offline keys.
+  - name: meta
+    description: Health and page settings.
+paths:
+  /v1/lease:
+    post:
+      tags: [lease]
+      operationId: issueLease
+      summary: Issue a lease (offline key) for a Polar license key
+      description: |
+        Products call this to renew their lease in the background (`offline` absent). The offline-key page calls it
+        with `"offline": true`, which allows a longer expiry (see `Lease.exp`). Rate limited by Netlify: 20 requests a
+        minute per client IP.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LeaseRequest"
+            examples:
+              online:
+                value: { key: "KURKIK-REVIEW-3F2A6C1D-0000-4000-8000-000000000000" }
+              offline:
+                value: { key: "KURKIK-REVIEW-3F2A6C1D-0000-4000-8000-000000000000", offline: true }
+      responses:
+        "200":
+          description: The key grants its product. Replace any stored lease with this one.
+          headers:
+            Cache-Control:
+              schema: { type: string, const: no-store }
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LeaseResponse"
+        "400":
+          description: |
+            Not a key this server knows (`unknown_prefix`; also a product that gets no offline keys when `offline` is
+            true), or not a well-formed request (`malformed`). Products refuse the key and keep any stored lease.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                unknown_prefix: { value: { error: unknown_prefix } }
+                malformed: { value: { error: malformed } }
+        "403":
+          description: |
+            Polar says the key no longer grants the product: unknown, revoked (refund, dispute), disabled, or its
+            subscription ended. Products delete their stored lease now.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example: { error: no_access }
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+        "429":
+          description: |
+            Netlify's rate limit. The body is Netlify's, not JSON from this server. Products keep their lease and retry
+            on the next renewal.
+        "500":
+          description: The server is misconfigured. Products keep their lease.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example: { error: internal }
+        "502":
+          description: Polar did not answer usefully (5xx, timeout, retired API version). Products keep their lease.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              example: { error: upstream }
+  /v1/info:
+    get:
+      tags: [meta]
+      operationId: getInfo
+      summary: Public settings for the offline-key page
+      description: From `licensing.config.json`. Contains no ids, secrets or Polar API address.
+      responses:
+        "200":
+          description: Page settings.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Info"
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+  /healthz:
+    get:
+      tags: [meta]
+      operationId: getHealth
+      summary: Liveness and environment name
+      responses:
+        "200":
+          description: The function runs. Does not call Polar.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, env]
+                properties:
+                  ok: { type: boolean, const: true }
+                  env:
+                    type: [string, "null"]
+                    description: The `LICENSE_ENV` of this deployment.
+                    examples: [sandbox, production]
+        "405":
+          $ref: "#/components/responses/MethodNotAllowed"
+components:
+  responses:
+    MethodNotAllowed:
+      description: Wrong HTTP method.
+      headers:
+        Allow:
+          schema: { type: string }
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+          example: { error: method_not_allowed }
+  schemas:
+    LeaseRequest:
+      type: object
+      required: [key]
+      additionalProperties: true
+      properties:
+        key:
+          type: string
+          minLength: 1
+          maxLength: 200
+          pattern: "^\\S+$"
+          description: |
+            The Polar license key, `<PREFIX>-<rest>`. The prefix (case-sensitive, longest configured match) selects the
+            product and its Polar benefit. Surrounding whitespace is trimmed. Never stored, logged or put in the lease.
+        offline:
+          type: boolean
+          default: false
+          description: Issue an offline key, which may last longer. Only for the deployment's `OFFLINE_PRODUCTS`.
+    LeaseResponse:
+      type: object
+      required: [lease, expires_at]
+      properties:
+        lease:
+          type: string
+          description: Compact JWS, `<header>.<payload>.<signature>`, base64url. Header and payload are `LeaseHeader` and `Lease`.
+          pattern: "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+        expires_at:
+          type: string
+          format: date-time
+          description: The lease's `exp` as RFC 3339, for display.
+    LeaseHeader:
+      type: object
+      description: JWS protected header.
+      required: [alg, typ, kid]
+      properties:
+        alg: { type: string, const: EdDSA }
+        typ:
+          type: string
+          description: "`lease_typ` from licensing.config.json; Kurkik: `kurkik-lease+jwt`. Not checked by clients."
+        kid:
+          type: string
+          description: Which signing key; products embed `kid -> public key`.
+          examples: [sandbox-2026-12]
+    Lease:
+      type: object
+      description: |
+        JWS payload. Products ignore claims they don't know. Times are Unix seconds.
+      required: [v, env, lic, products, holder, basis, iat, exp]
+      properties:
+        v: { type: integer, const: 1, description: Format version. }
+        env:
+          type: string
+          description: The deployment's `LICENSE_ENV`. A product accepts only its own build's environment.
+          examples: [production]
+        lic:
+          type: string
+          description: Polar's license key id (not the key).
+        products:
+          type: array
+          items: { type: string }
+          description: Product codes this lease unlocks, from the key's prefix.
+          examples: [[review]]
+        holder:
+          type: object
+          description: Shown by every product as "Licensed to …", so a shared key is visible.
+          properties:
+            name:
+              type: string
+              description: Polar `customer.name`; omitted when empty.
+              examples: [Jane D.]
+            email_masked:
+              type: string
+              description: First character of the local part, `•••`, `@`, the full domain.
+              examples: [j•••@example.com]
+        basis:
+          type: string
+          enum: [renewing, period_end, trial, past_due, manual]
+          description: Why `exp` is what it is (docs/issuing.md, "Expiry").
+        iat: { type: integer, description: "Issued at, by the server's clock." }
+        exp:
+          type: integer
+          description: |
+            Not valid at or after this time. Regular: `LEASE_TTL` (15 days) from now, earlier for an ending
+            subscription, trial or past-due payment. Offline: up to `OFFLINE_TTL_YEARLY` (90 days) or
+            `OFFLINE_TTL_MONTHLY` (15 days), never past the paid-through date.
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+          enum: [unknown_prefix, malformed, no_access, method_not_allowed, not_found, internal, upstream]
+    Info:
+      type: object
+      required: [env, portal_url, offline_prefixes, page, products]
+      properties:
+        env: { type: [string, "null"] }
+        portal_url:
+          type: [string, "null"]
+          format: uri
+          description: The Polar customer portal, where customers find their license keys.
+        offline_prefixes:
+          type: array
+          items: { type: string }
+          description: Key prefixes that get offline keys.
+        page:
+          type: object
+          required: [title, lede, file_name]
+          properties:
+            title: { type: string }
+            lede: { type: string }
+            welcome: { type: string }
+            key_placeholder: { type: string }
+            file_name: { type: string }
+            lease_env: { type: string, description: Environment variable products read an offline key from. }
+            lease_file_env: { type: string, description: Environment variable naming a file with the offline key. }
+            env_reader: { type: string }
+            source_url: { type: string, format: uri }
+        products:
+          type: object
+          additionalProperties:
+            type: object
+            required: [name]
+            properties:
+              name: { type: string }
+              set_commands:
+                type: array
+                items: { type: string }
+                description: Commands that store an offline key inside the product.

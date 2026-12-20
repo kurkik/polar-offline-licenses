@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Offline keys</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1><span id="title">Offline keys</span> <span id="env-badge" class="badge" hidden></span></h1>
+      <p class="lede" id="lede">Get an offline key from the license key you bought on polar.sh.</p>
+    </header>
+
+    <p id="welcome" class="banner" hidden><span id="welcome-text">Thanks for your purchase.</span> Your license key is in
+      your confirmation email<span class="needs-portal" hidden> and in your
+      <a class="portal-link" href="#">polar.sh portal</a></span>. Paste it below.</p>
+
+    <form id="issue-form" autocomplete="off">
+      <label for="key">License key</label>
+      <div class="row">
+        <input id="key" type="text" placeholder="" spellcheck="false" autocapitalize="off" autocorrect="off" required>
+        <button id="issue" type="submit">Issue</button>
+      </div>
+      <p class="hint">Where's my key? In your confirmation email<span class="needs-portal" hidden>, or sign in to your
+        <a class="portal-link" href="#">polar.sh portal</a> with your email</span>.</p>
+    </form>
+
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <section id="result" hidden aria-live="polite">
+      <dl class="facts">
+        <dt>Licensed to</dt><dd id="holder"></dd>
+        <dt>Products</dt><dd id="products"></dd>
+        <dt>Subscription</dt><dd id="basis"></dd>
+        <dt>Valid until</dt><dd id="valid-until"></dd>
+      </dl>
+      <p class="renew">Get a new offline key here before <strong id="renew-before"></strong>.
+        Products that store your license key itself renew online by themselves instead.</p>
+
+      <h2>Your offline key</h2>
+      <textarea id="token" readonly rows="5" spellcheck="false"></textarea>
+      <div class="actions">
+        <button type="button" id="copy-token">Copy offline key</button>
+        <button type="button" id="download-token" class="secondary">Download as file</button>
+      </div>
+
+      <div id="usage-section">
+        <h2>Use it</h2>
+        <p>Pick one:</p>
+        <ul id="usage" class="usage"></ul>
+      </div>
+      <p class="hint">Keep the offline key private: it shows your name and email to anyone who uses it. It works on any
+        of your machines until the date above.</p>
+    </section>
+
+    <footer>
+      <p>This page stores nothing. Your license key goes to the license server, which asks polar.sh and keeps no
+        record. The offline key is only kept in this page's memory, and the download is made on your computer.</p>
+      <p class="needs-portal" hidden><a class="portal-link" href="#">Your polar.sh portal</a>: license keys, invoices,
+        subscription.</p>
+      <p id="source" hidden>Open source: <a id="source-link" href="#">how offline keys are issued and checked</a>.</p>
+    </footer>
+  </main>
+</body>
+</html>
