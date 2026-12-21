@@ -1,0 +1,51 @@
+//! Check offline keys (leases) issued by a [polar-offline-licenses] server, and keep them renewed.
+//!
+//! An offline key is a compact JWS signed with Ed25519 that a server makes from a [Polar](https://polar.sh) license
+//! key. Products check it on every licensed operation, with no network. This crate implements
+//! [docs/validating.md] in three layers; use only the one you need:
+//!
+//! | Layer | Module | Does | Network | Disk |
+//! |---|---|---|---|---|
+//! | verify | [`verify`] | the check: format, signature, version, environment, products, time | no | no |
+//! | client | [`client`] | `POST /v1/lease` and `GET /v1/info` | yes | no |
+//! | licensing | [`licensing`], [`cache`] | finds keys in order, caches leases, renews them in the background, records `last_seen` | yes | yes |
+//!
+//! Nothing here is specific to one product: public keys, environment, products, server URL, variable names and the
+//! cache directory are all settings.
+//!
+//! # Checking an offline key
+//!
+//! ```
+//! use polar_offline_licenses::{Verification, Verifier, VerifierConfig};
+//!
+//! let verifier = Verifier::new(
+//!     VerifierConfig::new("sandbox")
+//!         .with_public_key("sandbox-2026-12", "fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ")
+//!         .with_accepted_products(["all", "review"]),
+//! )?;
+//! match verifier.verify("not.a.key", polar_offline_licenses::unix_now(), None) {
+//!     Verification::Valid(lease) => println!("Licensed to {}", lease.holder_text()),
+//!     Verification::Invalid { reason, .. } => println!("refused: {reason}"),
+//! }
+//! # Ok::<(), polar_offline_licenses::ConfigError>(())
+//! ```
+//!
+//! # Features
+//!
+//! - `client` (default): [`UreqTransport`], the default HTTP transport, using `ureq` with
+//!   `rustls`. Without it, give [`LeaseClient`] your own [`Transport`].
+//! - `integration`: builds the integration tests against a sandbox server (`sdk/TESTING.md` in the repository).
+//!
+//! [polar-offline-licenses]: https://github.com/kurkik/polar-offline-licenses
+//! [docs/validating.md]: https://github.com/kurkik/polar-offline-licenses/blob/master/docs/validating.md
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
+mod time;
+pub mod verify;
+
+pub use time::{unix_now, utc_date};
+pub use verify::{
+    ConfigError, Holder, Lease, Reason, Verification, Verifier, VerifierConfig, holder_text, looks_like_offline_key,
+};
