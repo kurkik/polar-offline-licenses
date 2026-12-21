@@ -53,7 +53,9 @@ Do the same in the Polar.sh sandbox (sandbox.polar.sh) for a sandbox environment
       "PAST_DUE_TTL": "3d",
       "OFFLINE_TTL_MONTHLY": "15d",
       "OFFLINE_TTL_YEARLY": "90d",
+      "SERVER_URL": "https://license.acme.example",
       "KID": "production-2027-01",
+      "PUBLIC_KEYS": { "production-2027-01": "<raw Ed25519 public key, base64url>" },
       "PRODUCTS": {
         "ACME-PRO": { "product": "pro", "benefit_id": "<license-key benefit id>" }
       },
@@ -70,12 +72,14 @@ Do the same in the Polar.sh sandbox (sandbox.polar.sh) for a sandbox environment
 | `POLAR_VERSION` | the `Polar-Version` header sent on every call |
 | `PORTAL_URL` | your customer portal, linked from the page; optional |
 | `LEASE_TTL`, `PAST_DUE_TTL`, `OFFLINE_TTL_MONTHLY`, `OFFLINE_TTL_YEARLY` | expiry rules ([issuing.md](issuing.md#expiry)); durations take `s`, `m`, `h`, `d` or plain seconds |
+| `SERVER_URL` | where this deployment is served; copied into the SDKs, not used by the server |
 | `KID` | id of the current signing key; products look up the public key by it |
+| `PUBLIC_KEYS` | `kid` → raw Ed25519 public key (base64url) that products trust: the current key and, during a rotation, the next. Must contain `KID`. The only place public keys are kept: `npm run sdk:deployments` copies them into the SDKs |
 | `PRODUCTS` | key prefix → product code (goes into the lease) and the benefit id to validate against; the longest matching prefix wins |
 | `OFFLINE_PRODUCTS` | product codes that get offline keys, comma-separated; all products when left out |
 
 A deployment picks its block with the site variable `LICENSE_ENV`. A site variable with the same name as a setting
-overrides it (`PRODUCTS` as JSON), which is handy for a quick change without a commit.
+overrides it (`PRODUCTS` and `PUBLIC_KEYS` as JSON), which is handy for a quick change without a commit.
 
 **Polar API version**: `POLAR_VERSION` is a date-based version. Polar retires old versions on a published schedule, and
 a retired one makes Polar answer a bare 404. The server reports that as `502 upstream`, so products keep their leases,

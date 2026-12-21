@@ -1,8 +1,8 @@
 # SDKs
 
 Libraries that check offline keys and keep leases for products that use this server. They implement
-[docs/validating.md](../docs/validating.md), and nothing in them is specific to Kurkik: public keys, environment,
-products, server URL, variable names and the cache directory are all settings.
+[docs/validating.md](../docs/validating.md). Products, variable names and the cache directory are settings. Public keys,
+environment and server URL are settings too, with the deployments this repository runs built in (below).
 
 > **Status: in development, `1.0.0-SNAPSHOT`.** Nothing is published yet. `1.0.0` comes when all four pass their
 > unit and integration tests.
@@ -40,6 +40,25 @@ SDKs include an in-memory and a plain-file one.
 | server | `LeaseClient.requestLease(key, offline)` → `Issued` / `NoAccess` / `Rejected` / `Unavailable` | |
 | orchestration | `Licensing`, `KeyStore`, `LeaseCache`, `LastSeen` | |
 | holder | `holderText(holder)` | `Jane D. (j•••@example.com)`; products add their name and date around it |
+| built-in deployments | `Deployments.get("sandbox")`, `Deployments.get("production")` → `Deployment(serverUrl, env, kid, publicKeys)` | see below |
+
+## Built-in deployments and public keys
+
+The public keys belong to the server: they are kept in one place, `PUBLIC_KEYS` of each environment in
+[licensing.config.json](../licensing.config.json), next to the `KID` the server signs with.
+`npm run sdk:deployments` copies each environment's server URL, environment name, current `kid` and public keys into
+[deployments.json](deployments.json) and into every SDK:
+
+| SDK | Copy |
+|---|---|
+| Java (and Kotlin, through Java) | `java/src/main/resources/io/github/kurkik/offlinelicenses/deployments.json` |
+| Rust | `rust/deployments.json`, read with `include_str!` |
+| TypeScript | `typescript/src/deployments.ts` |
+
+`npm test` at the root fails when a copy differs from licensing.config.json, so a key can't change in one place only.
+A product uses the deployment by name and gets the keys of the SDK version it is built with; a new key reaches products
+through an SDK release ([rotation](../docs/offline-key-format.md#signing-keys)). Products running their own deployment
+pass their own server URL, environment and keys instead. Keys are never fetched from the server at run time.
 
 ## Shared test data
 

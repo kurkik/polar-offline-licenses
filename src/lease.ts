@@ -1,7 +1,7 @@
 /** How the server answers /v1/lease and builds the lease (docs/issuing.md, docs/offline-key-format.md). */
-import type { Config, ProductEntry } from "./config";
+import { ConfigError, type Config, type ProductEntry } from "./config";
 import { expiryFor, latest, type Basis } from "./expiry";
-import { signJws, signingKey } from "./jws";
+import { publicKeyOf, signJws, signingKey } from "./jws";
 import { getSubscription, listGrants, validateKey } from "./polar";
 
 export const MAX_KEY_LENGTH = 200;
@@ -57,7 +57,18 @@ export function readRequest(body: unknown): LeaseRequest | null {
   return { key: k, offline: offline === true };
 }
 
+/**
+ * SIGNING_KEY must be the private half of PUBLIC_KEYS[KID]. Otherwise every lease would fail in every product, so the
+ * server refuses to sign (500) instead; /healthz reports it.
+ */
+export async function checkSigningKey(cfg: Config): Promise<void> {
+  if ((await publicKeyOf(cfg.signingKey)) !== cfg.publicKeys[cfg.kid])
+    throw new ConfigError(`SIGNING_KEY is not the private key of PUBLIC_KEYS.${cfg.kid}`);
+}
+
 export async function issueLease(cfg: Config, key: string, now: number, offline = false): Promise<LeaseOutcome> {
+  await checkSigningKey(cfg);
+
   // 1. Prefix -> product -> benefit id. Offline keys only for OFFLINE_PRODUCTS.
   const entry = productFor(cfg, key);
   if (!entry) return { status: 400, body: { error: "unknown_prefix" } };

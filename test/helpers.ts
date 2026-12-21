@@ -1,4 +1,5 @@
 import { vi } from "vitest";
+import { createPrivateKey, createPublicKey } from "node:crypto";
 import type { Env } from "../src/config";
 import { base64url, fromBase64 } from "../src/jws";
 import type { Subscription } from "../src/polar";
@@ -14,6 +15,16 @@ export async function keypair() {
   return { signingKey: btoa(String.fromCharCode(...pkcs8)), publicKeyB64url: base64url(raw) };
 }
 
+/** Raw public key (base64url) of a base64 PKCS#8 private key; "" when it isn't one. */
+export function publicKeyOf(pkcs8Base64: string): string {
+  try {
+    const key = createPrivateKey({ key: Buffer.from(pkcs8Base64, "base64"), format: "der", type: "pkcs8" });
+    return createPublicKey(key).export({ format: "jwk" }).x ?? "";
+  } catch {
+    return "";
+  }
+}
+
 export function makeEnv(signingKey: string, extra: Partial<Env> = {}): Env {
   return {
     ENV: "sandbox",
@@ -23,6 +34,7 @@ export function makeEnv(signingKey: string, extra: Partial<Env> = {}): Env {
     LEASE_TTL: "15d",
     PAST_DUE_TTL: "3d",
     KID: "test-kid",
+    PUBLIC_KEYS: { "test-kid": publicKeyOf(signingKey) },
     PRODUCTS: {
       "KURKIK-ALL": { product: "all", benefit_id: BENEFITS.all },
       ASYNCAPI: { product: "asyncapi", benefit_id: BENEFITS.asyncapi },

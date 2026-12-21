@@ -114,21 +114,40 @@ paths:
     get:
       tags: [meta]
       operationId: getHealth
-      summary: Liveness and environment name
+      summary: Whether the deployment can sign
+      description: |
+        Checks the settings and that `SIGNING_KEY` is the private key of `PUBLIC_KEYS[KID]`. Does not call Polar.
       responses:
         "200":
-          description: The function runs. Does not call Polar.
+          description: Settings complete, signing key matches.
           content:
             application/json:
               schema:
                 type: object
-                required: [ok, env]
+                required: [ok, env, kid]
                 properties:
                   ok: { type: boolean, const: true }
                   env:
                     type: [string, "null"]
                     description: The `LICENSE_ENV` of this deployment.
                     examples: [sandbox, production]
+                  kid:
+                    type: string
+                    description: The key id leases are signed with.
+                    examples: [sandbox-2027-01]
+        "503":
+          description: |
+            The deployment can't issue leases: a setting or secret is missing (`misconfigured`), or `SIGNING_KEY` isn't
+            the key of `PUBLIC_KEYS[KID]` (`signing_key_mismatch`), in which case `/v1/lease` answers 500.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, env, problem]
+                properties:
+                  ok: { type: boolean, const: false }
+                  env: { type: [string, "null"] }
+                  problem: { type: string, enum: [misconfigured, signing_key_mismatch] }
         "405":
           $ref: "#/components/responses/MethodNotAllowed"
 components:
@@ -185,7 +204,7 @@ components:
         kid:
           type: string
           description: Which signing key; products embed `kid -> public key`.
-          examples: [sandbox-2026-12]
+          examples: [sandbox-2027-01]
     Lease:
       type: object
       description: |
@@ -237,7 +256,7 @@ components:
           enum: [unknown_prefix, malformed, no_access, method_not_allowed, not_found, internal, upstream]
     Info:
       type: object
-      required: [env, portal_url, offline_prefixes, page, products]
+      required: [env, portal_url, offline_prefixes, kid, public_keys, page, products]
       properties:
         env: { type: [string, "null"] }
         portal_url:
@@ -248,6 +267,16 @@ components:
           type: array
           items: { type: string }
           description: Key prefixes that get offline keys.
+        kid:
+          type: [string, "null"]
+          description: The key id leases are signed with.
+        public_keys:
+          type: object
+          additionalProperties: { type: string }
+          description: |
+            `kid` → raw Ed25519 public key (base64url) from `PUBLIC_KEYS`. For people checking a key by hand.
+            Products must not fetch keys from here: they use the keys built into the SDK.
+          examples: [{ sandbox-2027-01: tllk55xPXXQ1YKkvanv3amRvvKWEhlonClEams_hTkQ }]
         page:
           type: object
           required: [title, lede, file_name]

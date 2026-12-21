@@ -4,7 +4,7 @@
  * Rate limiting is Netlify's, configured on the lease function.
  */
 import { CONFIG_FILE, ConfigError, environmentName, loadConfig, portalUrl, type ConfigFile, type Env } from "./config";
-import { issueLease, readRequest } from "./lease";
+import { checkSigningKey, issueLease, readRequest } from "./lease";
 import { UpstreamError } from "./polar";
 
 const MAX_BODY_BYTES = 4096;
@@ -42,7 +42,31 @@ export function info(env: Env, file: ConfigFile = CONFIG_FILE) {
   const prefixes = Object.entries(settings?.PRODUCTS ?? {})
     .filter(([, e]) => !offline || offline.includes(e.product))
     .map(([prefix]) => prefix);
-  return { env: name, portal_url: portalUrl(env, file), offline_prefixes: prefixes, page: file.page, products: file.products };
+  const rawKeys = env.PUBLIC_KEYS ?? settings?.PUBLIC_KEYS ?? {};
+  const publicKeys = typeof rawKeys === "string" ? (JSON.parse(rawKeys) as Record<string, string>) : rawKeys;
+  return {
+    env: name,
+    portal_url: portalUrl(env, file),
+    offline_prefixes: prefixes,
+    kid: env.KID ?? settings?.KID ?? null,
+    public_keys: publicKeys,
+    page: file.page,
+    products: file.products,
+  };
+}
+
+/** Whether this deployment can sign: settings complete and SIGNING_KEY matching PUBLIC_KEYS[KID]. Says why not, never how. */
+async function health(env: Env): Promise<Response> {
+  const name = environmentName(env) ?? null;
+  try {
+    const cfg = loadConfig(env);
+    await checkSigningKey(cfg);
+    return reply(200, { ok: true, env: name, kid: cfg.kid });
+  } catch (e) {
+    const problem = e instanceof ConfigError && e.message.startsWith("SIGNING_KEY is not") ? "signing_key_mismatch" : "misconfigured";
+    console.error(`healthz: ${problem}`);
+    return reply(503, { ok: false, env: name, problem });
+  }
 }
 
 export async function handle(request: Request, env: Env, now = Math.floor(Date.now() / 1000)): Promise<Response> {
@@ -58,7 +82,7 @@ export async function handle(request: Request, env: Env, now = Math.floor(Date.n
     }
     if (pathname === "/healthz") {
       if (request.method !== "GET" && request.method !== "HEAD") return reply(405, { error: "method_not_allowed" }, { Allow: "GET" });
-      return reply(200, { ok: true, env: environmentName(env) ?? null });
+      return await health(env);
     }
     return reply(404, { error: "not_found" });
   } catch (e) {
