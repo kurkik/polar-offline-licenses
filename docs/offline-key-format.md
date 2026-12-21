@@ -51,16 +51,28 @@ npm run keygen -- --kid production-2027-01 --out ~/.config/polar-offline-license
 writes the private key (base64 PKCS#8 DER, the `SIGNING_KEY` secret) to that file with mode 600. It prints the public
 key three ways: raw 32 bytes in base64url (the JWK `x` value, what products embed), as a JWK, and as PEM.
 
-Kurkik's public keys:
+Public keys live in one place: `PUBLIC_KEYS` of each environment in
+[licensing.config.json](../licensing.config.json). `npm run sdk:deployments` copies them into
+[sdk/deployments.json](../sdk/deployments.json) and into every SDK, which ship them as built-in deployments, so products
+take them from the SDK version they use. `npm test` fails when a copy differs.
+
+Kurkik's keys today:
 
 | Environment | kid | Public key (raw, base64url) |
 |---|---|---|
-| sandbox | `sandbox-2026-12` | `fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ` |
+| sandbox | `sandbox-2027-01` | `tllk55xPXXQ1YKkvanv3amRvvKWEhlonClEams_hTkQ` |
 | production | not generated yet | |
 
-**Rotation**: generate the next key pair and ship its public key in product builds next to the current one. Once
-those builds are out, switch `KID` and `SIGNING_KEY` on the server. Keys already issued stay valid until their `exp`,
-because products still know the old public key.
+**Rotation**:
+
+1. Generate the next key pair and add its public key to `PUBLIC_KEYS` next to the current one (`KID` unchanged).
+2. `npm run sdk:deployments`, release the SDKs, and release products built with them.
+3. Once those builds are out, set `KID` to the new key and `SIGNING_KEY` to its private key, and deploy. `/healthz`
+   confirms they match.
+4. After the old key's last leases have expired (`OFFLINE_TTL_YEARLY`, 90 days), remove it from `PUBLIC_KEYS` in a
+   later release.
+
+Keys already issued stay valid until their `exp`, because products still know the old public key.
 
 ## Checking one by hand
 
@@ -70,5 +82,5 @@ const [h, p, s] = process.argv[1].split(".");
 const pub = crypto.subtle.importKey("raw", Buffer.from(process.argv[2], "base64url"), {name: "Ed25519"}, false, ["verify"]);
 pub.then(k => crypto.subtle.verify({name: "Ed25519"}, k, Buffer.from(s, "base64url"), Buffer.from(h + "." + p)))
   .then(ok => console.log(ok, JSON.parse(Buffer.from(p, "base64url"))));
-' "$OFFLINE_KEY" fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ
+' "$OFFLINE_KEY" tllk55xPXXQ1YKkvanv3amRvvKWEhlonClEams_hTkQ
 ```

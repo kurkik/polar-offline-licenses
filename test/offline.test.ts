@@ -140,9 +140,12 @@ describe("Netlify functions", () => {
 
   it("settings come from licensing.config.json by LICENSE_ENV; only the secrets are site variables", () => {
     const sandbox = loadConfig({ LICENSE_ENV: "sandbox", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k" });
-    expect(sandbox).toMatchObject({ env: "sandbox", polarApi: "https://sandbox-api.polar.sh", kid: "sandbox-2026-12", leaseTtl: 15 * DAY, offlineYearlyTtl: 90 * DAY });
+    expect(sandbox).toMatchObject({ env: "sandbox", polarApi: "https://sandbox-api.polar.sh", kid: "sandbox-2027-01", leaseTtl: 15 * DAY, offlineYearlyTtl: 90 * DAY });
+    expect(sandbox.publicKeys).toEqual({ "sandbox-2027-01": "tllk55xPXXQ1YKkvanv3amRvvKWEhlonClEams_hTkQ" });
     expect(sandbox.products.find(([p]) => p === "KURKIK-CLI")![1].benefit_id).toBe("697fe6fa-eb53-405a-9ee1-31986819c621");
-    const production = loadConfig({ LICENSE_ENV: "production", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k" });
+    // Production has no signing key yet, so it refuses to load until PUBLIC_KEYS has its KID.
+    expect(() => loadConfig({ LICENSE_ENV: "production", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k" })).toThrow(/PUBLIC_KEYS/);
+    const production = loadConfig({ LICENSE_ENV: "production", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k", PUBLIC_KEYS: '{"production-REPLACE-ME":"x"}' });
     expect(production).toMatchObject({ env: "production", polarApi: "https://api.polar.sh" });
     expect([...production.offlineProducts]).toEqual(["all", "review", "cli"]);
   });
@@ -155,11 +158,12 @@ describe("Netlify functions", () => {
     expect(body).toMatchObject({ env: "sandbox", portal_url: "https://sandbox.polar.sh/pavel-bodiachevskii-ie/portal", offline_prefixes: ["KURKIK-ALL", "KURKIK-REVIEW", "KURKIK-CLI"] });
     expect(body.page).toMatchObject({ title: "Kurkik offline keys" });
     const text = JSON.stringify(body);
+    expect(body).toMatchObject({ kid: "sandbox-2027-01", public_keys: { "sandbox-2027-01": "tllk55xPXXQ1YKkvanv3amRvvKWEhlonClEams_hTkQ" } });
     for (const secretish of ["benefit_id", "POLAR_ORG_ID", "75844dcd", "polar_oat"]) expect(text).not.toContain(secretish);
   });
 
   it("a config without OFFLINE_PRODUCTS issues offline keys for every product", () => {
-    const file = { page: { title: "t", lede: "l", file_name: "f" }, products: {}, environments: { x: { POLAR_API: "a", POLAR_ORG_ID: "o", POLAR_VERSION: "v", KID: "k", PRODUCTS: { P: { product: "p", benefit_id: "b" }, Q: { product: "q", benefit_id: "c" } } } } };
+    const file = { page: { title: "t", lede: "l", file_name: "f" }, products: {}, environments: { x: { POLAR_API: "a", POLAR_ORG_ID: "o", POLAR_VERSION: "v", KID: "k", PUBLIC_KEYS: { k: "x" }, PRODUCTS: { P: { product: "p", benefit_id: "b" }, Q: { product: "q", benefit_id: "c" } } } } };
     const cfg = loadConfig({ LICENSE_ENV: "x", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k" }, file);
     expect([...cfg.offlineProducts].sort()).toEqual(["p", "q"]);
     expect(cfg.leaseTyp).toBe("offline-lease+jwt");
@@ -178,10 +182,11 @@ describe("Netlify functions", () => {
     vi.stubEnv("POLAR_API", "https://polar.test");
     vi.stubEnv("POLAR_READ_TOKEN", "polar_oat_test");
     vi.stubEnv("SIGNING_KEY", keys.signingKey);
+    vi.stubEnv("PUBLIC_KEYS", JSON.stringify({ "sandbox-2027-01": keys.publicKeyB64url }));
     mockPolar({ grants: [{ subscription_id: null }] });
     const res = await leaseFunction(leaseRequest({ key: "KURKIK-CLI-1", offline: true }));
     expect(res.status).toBe(200);
     const { lease } = (await res.json()) as { lease: string };
-    expect(decode(lease).header.kid).toBe("sandbox-2026-12");
+    expect(decode(lease).header.kid).toBe("sandbox-2027-01");
   });
 });

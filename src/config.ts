@@ -21,7 +21,14 @@ export interface EnvironmentSettings {
   PAST_DUE_TTL?: string;
   OFFLINE_TTL_MONTHLY?: string;
   OFFLINE_TTL_YEARLY?: string;
+  /** Where this deployment is served, for products and the SDKs' built-in deployments. Not used by the server. */
+  SERVER_URL?: string;
   KID: string;
+  /**
+   * kid -> raw Ed25519 public key (base64url) that products trust: the current key (KID) and, during a rotation, the
+   * next one. The single place public keys are kept: scripts/sdk-deployments.mjs copies them into the SDKs.
+   */
+  PUBLIC_KEYS?: Record<string, string>;
   /** Key prefix -> product code + license-key benefit id. */
   PRODUCTS: Record<string, ProductEntry>;
   /** Comma-separated product codes an offline key is issued for. */
@@ -56,13 +63,15 @@ export interface ConfigFile {
 }
 
 /** The process environment of the function (Netlify site variables). Every field is optional. */
-export interface Env extends Partial<Omit<EnvironmentSettings, "PRODUCTS">> {
+export interface Env extends Partial<Omit<EnvironmentSettings, "PRODUCTS" | "PUBLIC_KEYS">> {
   /** Picks the block in licensing.config.json, e.g. sandbox or production. */
   LICENSE_ENV?: string;
   /** Same as LICENSE_ENV; kept for tests. */
   ENV?: string;
   /** Key prefix -> product entry: an object, or the same as a JSON string. */
   PRODUCTS?: Record<string, ProductEntry> | string;
+  /** kid -> public key: an object, or the same as a JSON string. */
+  PUBLIC_KEYS?: Record<string, string> | string;
   /** Secret: Polar organization token with benefits:read and subscriptions:read. */
   POLAR_READ_TOKEN?: string;
   /** Secret: Ed25519 private key, base64 or base64url PKCS#8 DER. */
@@ -83,6 +92,8 @@ export interface Config {
   products: Array<[prefix: string, entry: ProductEntry]>;
   offlineProducts: Set<string>;
   kid: string;
+  /** kid -> raw Ed25519 public key, base64url. Always has an entry for `kid`. */
+  publicKeys: Record<string, string>;
   leaseTyp: string;
   polarReadToken: string;
   signingKey: string;
@@ -136,6 +147,10 @@ export function loadConfig(env: Env, file: ConfigFile = CONFIG_FILE): Config {
       return [prefix, { product: e.product, benefit_id: e.benefit_id }];
     })
     .sort((a, b) => b[0].length - a[0].length);
+  const rawKeys = pick("PUBLIC_KEYS");
+  const publicKeys = (typeof rawKeys === "string" ? JSON.parse(rawKeys) : rawKeys ?? {}) as Record<string, string>;
+  if (typeof publicKeys[required.KID as string] !== "string")
+    throw new ConfigError(`PUBLIC_KEYS has no public key for KID ${required.KID as string}`);
   // Without OFFLINE_PRODUCTS every configured product gets offline keys.
   const offline = (pick("OFFLINE_PRODUCTS") as string | undefined) ?? products.map(([, e]) => e.product).join(",");
 
@@ -152,6 +167,7 @@ export function loadConfig(env: Env, file: ConfigFile = CONFIG_FILE): Config {
     products,
     offlineProducts: new Set(offline.split(",").map((s) => s.trim()).filter(Boolean)),
     kid: required.KID as string,
+    publicKeys,
     leaseTyp: file.lease_typ || "offline-lease+jwt",
     polarReadToken: env.POLAR_READ_TOKEN,
     signingKey: env.SIGNING_KEY,

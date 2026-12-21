@@ -17,12 +17,20 @@ npx netlify login
 
 Shown for sandbox; production is the same with its own names, token and key.
 
-1. A signing key. Put the printed `kid` in `KID` of the environment's block in `licensing.config.json`, and the
-   public key in your product ([offline-key-format.md](offline-key-format.md#signing-keys)):
+1. A signing key, named by the `kid` you will use. In the environment's block of `licensing.config.json`, set `KID`
+   to that same name and add the printed raw public key to `PUBLIC_KEYS` under it; then copy it into the SDKs
+   ([offline-key-format.md](offline-key-format.md#signing-keys)):
 
 ```bash
 npm run keygen -- --kid sandbox-2027-01 --out ~/.config/polar-offline-licenses/sandbox-2027-01.private
 ```
+
+```bash
+npm run sdk:deployments
+```
+
+   The `kid`, the file name, `KID` and the `PUBLIC_KEYS` entry must all name the same key. The server checks that
+   `SIGNING_KEY` is the private half of `PUBLIC_KEYS[KID]` and refuses to sign otherwise (step 5).
 
 2. Create the site and link this folder to it:
 
@@ -61,6 +69,10 @@ npx netlify deploy --prod
 curl -s https://acme-license-sandbox.netlify.app/healthz
 ```
 
+   It must answer `{"ok":true,"env":"sandbox","kid":"sandbox-2027-01"}`. `503` with `"problem":"signing_key_mismatch"`
+   means `SIGNING_KEY` isn't the key of `PUBLIC_KEYS[KID]`: products would reject every lease, so the server issues
+   none. `"problem":"misconfigured"` means a setting or secret is missing; the function log says which.
+
 ```bash
 curl -s -i -X POST https://acme-license-sandbox.netlify.app/v1/lease -H 'Content-Type: application/json' -d '{"key":"ACME-PRO-00000000-0000-4000-8000-000000000000"}'
 ```
@@ -88,5 +100,5 @@ its own 404, because it then looks for a static file; a deployed site returns th
 
 | Environment | Site | `LICENSE_ENV` | kid |
 |---|---|---|---|
-| sandbox | https://license-sandbox.pavelon.dev | `sandbox` | `sandbox-2026-12` |
+| sandbox | https://license-sandbox.pavelon.dev | `sandbox` | `sandbox-2027-01` |
 | production | https://license.pavelon.dev | `production` | not generated yet |
