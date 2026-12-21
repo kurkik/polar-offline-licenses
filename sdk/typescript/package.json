@@ -1,0 +1,51 @@
+{
+  "name": "polar-offline-licenses",
+  "version": "1.0.0-SNAPSHOT",
+  "description": "Check Ed25519 offline keys (leases) from a polar-offline-licenses server, and keep leases for Polar.sh license keys.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kurkik/polar-offline-licenses.git",
+    "directory": "sdk/typescript"
+  },
+  "homepage": "https://github.com/kurkik/polar-offline-licenses/tree/master/sdk/typescript#readme",
+  "bugs": "https://github.com/kurkik/polar-offline-licenses/issues",
+  "keywords": ["polar", "polar.sh", "license", "licensing", "offline", "ed25519", "jws", "lease"],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node/index.d.ts",
+      "default": "./dist/node/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.core.json --noEmit",
+    "test": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "prepack": "npm run clean && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
+}
