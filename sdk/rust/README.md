@@ -112,6 +112,26 @@ recorded and the lease renewed on a background thread. With no usable lease, the
 Also on `Licensing`: `add_key`, `remove_key`, `clear` (`licence clear`), `renew` (a "refresh" command), `describe(key)`
 and `cache_file(key)` (for `licence status`), `await_idle(timeout)`.
 
+## Built-in deployments
+
+The crate carries the server URL, environment, current `kid` and public keys of this repository's own deployment, in
+`deployments.json` (a copy of [sdk/deployments.json](https://github.com/kurkik/polar-offline-licenses/blob/master/sdk/deployments.json),
+generated from `licensing.config.json` by `npm run sdk:deployments`):
+
+```rust
+use polar_offline_licenses::{Deployments, LicensingConfig, Verifier};
+
+let sandbox = Deployments::get("sandbox").expect("built in"); // or "production"
+let verifier = Verifier::new(sandbox.verifier_config(["all", "review"]))?;
+let server_url = sandbox.server_url.clone().expect("a server URL");
+let config = LicensingConfig::new(sandbox.verifier_config(["all", "review"]), server_url, "review", cache_dir);
+```
+
+A `Deployment` has `server_url` (`None` if the environment has none), `env`, `kid` and `public_keys`. An environment with no key yet (empty
+`public_keys`) gives a verifier that rejects every token with `unknown_key`. New keys reach products through a new
+crate version; keys are never fetched at run time. A product with its own deployment passes its own URL, environment
+and keys instead.
+
 ## Configuration
 
 | `LicensingConfig` | Default | docs/validating.md |
@@ -175,8 +195,8 @@ runs the unit tests, every case of [`../testdata/vectors.json`](https://github.c
 fake server (`std::net::TcpListener`) and the cache tests.
 
 Integration tests call a sandbox server ([sdk/TESTING.md](https://github.com/kurkik/polar-offline-licenses/blob/master/sdk/TESTING.md)). They read `POL_IT_SERVER_URL`,
-`POL_IT_ENV`, `POL_IT_PUBLIC_KEYS`, `POL_IT_ACCEPTED` and the `POL_IT_KEY_*` license keys; a test whose key is not set
-is skipped. The suite makes at most 11 requests.
+`POL_IT_ENV`, `POL_IT_PUBLIC_KEYS` (default: the built-in `sandbox` deployment), `POL_IT_ACCEPTED` and the
+`POL_IT_KEY_*` license keys; a test whose key is not set is skipped. The suite makes at most 11 requests.
 
 ```bash
 set -a; . ~/.config/polar-offline-licenses/sandbox-it.env; set +a

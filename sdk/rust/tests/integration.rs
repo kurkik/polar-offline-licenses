@@ -10,13 +10,11 @@ use std::time::Duration;
 
 use polar_offline_licenses::cache::{CacheEntry, LeaseCache};
 use polar_offline_licenses::{
-    HttpRequest, HttpResponse, KeyKind, LastResult, LeaseClient, LeaseResponse, License, Licensing, LicensingConfig,
-    ManualClock, Problem, Reason, SetKeyError, Transport, TransportError, TransportErrorKind, Verification, Verifier,
-    VerifierConfig,
+    Deployment, Deployments, HttpRequest, HttpResponse, KeyKind, LastResult, LeaseClient, LeaseResponse, License,
+    Licensing, LicensingConfig, ManualClock, Problem, Reason, SetKeyError, Transport, TransportError,
+    TransportErrorKind, Verification, Verifier, VerifierConfig,
 };
 
-const DEFAULT_SERVER: &str = "https://license-sandbox.pavelon.dev";
-const DEFAULT_KEYS: &str = "sandbox-2026-12:fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ";
 const MADE_UP_KEY: &str = "KURKIK-REVIEW-00000000-0000-4000-8000-000000000000";
 const DAY: i64 = 86_400;
 
@@ -24,16 +22,30 @@ fn var(name: &str) -> Option<String> {
     std::env::var(name).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty())
 }
 
+/// The defaults: the built-in sandbox deployment (sdk/deployments.json).
+fn sandbox() -> &'static Deployment {
+    Deployments::get("sandbox").expect("a built-in sandbox deployment")
+}
+
 fn server() -> String {
-    var("POL_IT_SERVER_URL").unwrap_or_else(|| DEFAULT_SERVER.into())
+    var("POL_IT_SERVER_URL").unwrap_or_else(|| sandbox().server_url.clone().expect("the sandbox has a server URL"))
 }
 
 fn verifier_config_accepting(products: &[String]) -> VerifierConfig {
-    let mut config = VerifierConfig::new(var("POL_IT_ENV").unwrap_or_else(|| "sandbox".into()))
+    let mut config = VerifierConfig::new(var("POL_IT_ENV").unwrap_or_else(|| sandbox().env.clone()))
         .with_accepted_products(products.iter().cloned());
-    for pair in var("POL_IT_PUBLIC_KEYS").unwrap_or_else(|| DEFAULT_KEYS.into()).split(',') {
-        let (kid, key) = pair.trim().split_once(':').expect("POL_IT_PUBLIC_KEYS: kid:key,kid:key");
-        config = config.with_public_key(kid, key);
+    match var("POL_IT_PUBLIC_KEYS") {
+        Some(keys) => {
+            for pair in keys.split(',') {
+                let (kid, key) = pair.trim().split_once(':').expect("POL_IT_PUBLIC_KEYS: kid:key,kid:key");
+                config = config.with_public_key(kid, key);
+            }
+        }
+        None => {
+            for (kid, key) in &sandbox().public_keys {
+                config = config.with_public_key(kid, key);
+            }
+        }
     }
     config
 }

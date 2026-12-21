@@ -341,8 +341,6 @@ impl VerifierConfig {
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum ConfigError {
-    /// No public keys, so nothing would ever verify.
-    NoPublicKeys,
     /// A public key is not 32 bytes of base64url, or not a valid Ed25519 point.
     InvalidPublicKey {
         /// The key's `kid`.
@@ -357,7 +355,6 @@ pub enum ConfigError {
 impl fmt::Display for ConfigError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            ConfigError::NoPublicKeys => f.write_str("no public keys are configured"),
             ConfigError::InvalidPublicKey { kid } => {
                 write!(f, "public key {kid} is not a raw Ed25519 key in base64url")
             }
@@ -379,11 +376,9 @@ pub struct Verifier {
 }
 
 impl Verifier {
-    /// A verifier for `config`; fails when a public key can't be read or nothing could ever verify.
+    /// A verifier for `config`; fails when a public key can't be read or no product is accepted. With no public keys
+    /// (an environment that has none yet) every token is rejected with [`Reason::UnknownKey`].
     pub fn new(config: VerifierConfig) -> Result<Verifier, ConfigError> {
-        if config.public_keys.is_empty() {
-            return Err(ConfigError::NoPublicKeys);
-        }
         if config.accepted_products.is_empty() {
             return Err(ConfigError::NoAcceptedProducts);
         }
@@ -552,7 +547,11 @@ mod tests {
     #[test]
     fn config_errors() {
         let base = VerifierConfig::new("test").with_accepted_products(["all"]);
-        assert_eq!(Verifier::new(base.clone()).unwrap_err(), ConfigError::NoPublicKeys);
+        let no_keys = Verifier::new(base.clone()).unwrap();
+        assert_eq!(
+            no_keys.verify("eyJhbGciOiJFZERTQSIsImtpZCI6ImsifQ.e30.c2ln", 0, None).reason(),
+            Some(Reason::UnknownKey)
+        );
         assert_eq!(
             Verifier::new(base.clone().with_public_key("k", "short")).unwrap_err(),
             ConfigError::InvalidPublicKey { kid: "k".into() }

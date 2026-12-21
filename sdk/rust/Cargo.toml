@@ -11,7 +11,7 @@ documentation = "https://docs.rs/polar-offline-licenses"
 readme = "README.md"
 keywords = ["license", "licensing", "polar", "ed25519", "offline"]
 categories = ["authentication", "cryptography", "command-line-utilities"]
-include = ["src/**", "Cargo.toml", "README.md", "LICENSE"]
+include = ["src/**", "deployments.json", "Cargo.toml", "README.md", "LICENSE"]
 
 [lib]
 name = "polar_offline_licenses"

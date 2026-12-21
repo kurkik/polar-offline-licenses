@@ -11,18 +11,20 @@
 //! | licensing | [`licensing`], [`cache`] | finds keys in order, caches leases, renews them in the background, records `last_seen` | yes | yes |
 //!
 //! Nothing here is specific to one product: public keys, environment, products, server URL, variable names and the
-//! cache directory are all settings.
+//! cache directory are all settings. [`Deployments`] has the built-in ones of this repository's own deployment.
 //!
 //! # Checking an offline key
 //!
 //! ```
-//! use polar_offline_licenses::{Verification, Verifier, VerifierConfig};
+//! use polar_offline_licenses::{Deployments, Verification, Verifier, VerifierConfig};
 //!
-//! let verifier = Verifier::new(
-//!     VerifierConfig::new("sandbox")
-//!         .with_public_key("sandbox-2026-12", "fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ")
-//!         .with_accepted_products(["all", "review"]),
-//! )?;
+//! // A built-in deployment's keys and environment...
+//! let sandbox = Deployments::get("sandbox").expect("built in");
+//! let verifier = Verifier::new(sandbox.verifier_config(["all", "review"]))?;
+//! // ...or your own.
+//! let _own = VerifierConfig::new("production")
+//!     .with_public_key("production-2027-01", "<raw Ed25519 public key, base64url>")
+//!     .with_accepted_products(["all", "review"]);
 //! match verifier.verify("not.a.key", polar_offline_licenses::unix_now(), None) {
 //!     Verification::Valid(lease) => println!("Licensed to {}", lease.holder_text()),
 //!     Verification::Invalid { reason, .. } => println!("refused: {reason}"),
@@ -44,6 +46,7 @@
 
 pub mod cache;
 pub mod client;
+pub mod deployments;
 pub mod licensing;
 mod time;
 pub mod verify;
@@ -55,6 +58,7 @@ pub use client::{
     HttpRequest, HttpResponse, Info, InfoError, LeaseClient, LeaseResponse, Transport, TransportError,
     TransportErrorKind, lease_request,
 };
+pub use deployments::{Deployment, Deployments};
 pub use licensing::{
     CacheReport, Clock, FileKeyStore, KeyKind, KeyStore, License, Licensing, LicensingBuilder, LicensingConfig,
     ManualClock, MemoryKeyStore, Problem, Refusal, Renewal, SetKeyError, Skipped, Source, Stored, SystemClock,
