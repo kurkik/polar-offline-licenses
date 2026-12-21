@@ -42,15 +42,22 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod cache;
 pub mod client;
+pub mod licensing;
 mod time;
 pub mod verify;
 
+pub use cache::{CacheEntry, LastResult, LastSeen, LeaseCache};
 #[cfg(feature = "client")]
 pub use client::UreqTransport;
 pub use client::{
     HttpRequest, HttpResponse, Info, InfoError, LeaseClient, LeaseResponse, Transport, TransportError,
     TransportErrorKind, lease_request,
+};
+pub use licensing::{
+    CacheReport, Clock, FileKeyStore, KeyKind, KeyStore, License, Licensing, LicensingBuilder, LicensingConfig,
+    ManualClock, MemoryKeyStore, Problem, Refusal, Renewal, SetKeyError, Skipped, Source, Stored, SystemClock,
 };
 pub use time::{unix_now, utc_date};
 pub use verify::{
