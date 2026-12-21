@@ -18,13 +18,13 @@ is decided by these constants, built into the product:
 
 | Parameter | Kurkik value | Effect |
 |---|---|---|
-| `PUBLIC_KEYS` | `kid -> raw Ed25519 public key` per environment | which signatures are accepted; at least the current and the next key ship, so the server can rotate |
+| `PUBLIC_KEYS` | `kid -> raw Ed25519 public key` per environment, from `PUBLIC_KEYS` in `licensing.config.json`, built into the SDKs | which signatures are accepted; at least the current and the next key ship, so the server can rotate |
 | `ENV` | `production`, or `sandbox` in sandbox builds | a lease from another environment is rejected |
 | `ACCEPTED_PRODUCTS` | CLI: `all, cli`; Review: `all, review`; plugin: `all, asyncapi, review, cli` | a lease must name at least one |
 | `CLOCK_SKEW` | 5 minutes | tolerance for `iat` in the future and for the clock-rollback check |
 | `RENEW_INTERVAL` | 1 day | how often a product with a license key renews online |
 | `FIRST_FETCH_TIMEOUT` | 10 seconds | how long a run waits when it has no usable lease at all |
-| `ENDING_SOON` | 3 days | an offline key closer than this to `exp` is mentioned on the holder line |
+| `ENDING_SOON` | 3 days | an offline key whose `exp` is within this (now ≥ `exp` − `ENDING_SOON`) is mentioned on the holder line |
 | `SERVER_URL` | `https://license.pavelon.dev`, sandbox `https://license-sandbox.pavelon.dev` | where leases come from |
 
 ## Where keys come from
