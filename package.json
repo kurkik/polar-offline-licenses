@@ -9,6 +9,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "keygen": "node scripts/keygen.mjs",
+    "sdk:deployments": "node scripts/sdk-deployments.mjs",
     "lint:spec": "redocly lint spec/openapi.yaml spec/issue-offline-key.arazzo.yaml"
   },
   "devDependencies": {
