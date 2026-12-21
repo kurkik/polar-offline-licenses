@@ -4,19 +4,23 @@
  * is skipped, never failed. The suite makes at most 11 requests; the server allows 20 a minute.
  */
 import { afterAll, describe, expect, it } from "vitest";
-import { LeaseClient, Verifier, holderText, type FetchLike } from "../src/index.js";
+import { Deployments, LeaseClient, Verifier, holderText, type FetchLike } from "../src/index.js";
 import { LeaseCache, Licensing, MemoryKeyStore, type LicensingConfig } from "../src/node/index.js";
 import { tempDir } from "./helpers.js";
 
 const env = process.env;
-const SERVER_URL = env.POL_IT_SERVER_URL || "https://license-sandbox.pavelon.dev";
-const ENV = env.POL_IT_ENV || "sandbox";
-const PUBLIC_KEYS = Object.fromEntries(
-  (env.POL_IT_PUBLIC_KEYS || "sandbox-2026-12:fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ").split(",").map((pair) => {
-    const at = pair.indexOf(":");
-    return [pair.slice(0, at).trim(), pair.slice(at + 1).trim()];
-  }),
-);
+// Defaults: the built-in sandbox deployment. Set POL_IT_* only to test another deployment.
+const SANDBOX = Deployments.get("sandbox");
+const SERVER_URL = env.POL_IT_SERVER_URL || SANDBOX.serverUrl;
+const ENV = env.POL_IT_ENV || SANDBOX.env;
+const PUBLIC_KEYS: Readonly<Record<string, string>> = env.POL_IT_PUBLIC_KEYS
+  ? Object.fromEntries(
+      env.POL_IT_PUBLIC_KEYS.split(",").map((pair) => {
+        const at = pair.indexOf(":");
+        return [pair.slice(0, at).trim(), pair.slice(at + 1).trim()];
+      }),
+    )
+  : SANDBOX.publicKeys;
 const ACCEPTED = (env.POL_IT_ACCEPTED || "all,review").split(",").map((p) => p.trim());
 const key = (name: string) => env[`POL_IT_KEY_${name}`]?.trim() || undefined;
 
