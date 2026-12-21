@@ -34,3 +34,7 @@ ureq = { version = "3", default-features = false, features = ["rustls"], optiona
 [package.metadata.docs.rs]
 all-features = true
 
+[[test]]
+name = "integration"
+path = "tests/integration.rs"
+required-features = ["integration"]
