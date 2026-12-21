@@ -42,9 +42,16 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod client;
 mod time;
 pub mod verify;
 
+#[cfg(feature = "client")]
+pub use client::UreqTransport;
+pub use client::{
+    HttpRequest, HttpResponse, Info, InfoError, LeaseClient, LeaseResponse, Transport, TransportError,
+    TransportErrorKind, lease_request,
+};
 pub use time::{unix_now, utc_date};
 pub use verify::{
     ConfigError, Holder, Lease, Reason, Verification, Verifier, VerifierConfig, holder_text, looks_like_offline_key,
