@@ -13,5 +13,5 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "test", "netlify"]
+  "include": ["src", "test", "netlify", "sdk/testdata"]
 }

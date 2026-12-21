@@ -1,0 +1,1047 @@
+{
+  "description": "Cases every polar-offline-licenses SDK must pass. TEST-ONLY keys with public seeds: never trust them outside tests. Regenerate with `node sdk/testdata/generate.ts`.",
+  "format": 1,
+  "clock_skew_seconds": 300,
+  "reasons": [
+    "malformed",
+    "unsupported_algorithm",
+    "unknown_key",
+    "bad_signature",
+    "unsupported_version",
+    "wrong_environment",
+    "no_accepted_product",
+    "issued_in_future",
+    "clock_set_back",
+    "expired"
+  ],
+  "public_keys": {
+    "test-1": "r-LCvf-hWNV7BhmW70mggWAnFlWEQt-x_6GWUee-Xsc",
+    "test-2": "JH6dCkNWo20ZFuerAf5bVSGGwhx5T_zBknD8yf03dxY"
+  },
+  "verify": [
+    {
+      "name": "valid",
+      "description": "A regular lease for product all",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_second_key",
+      "description": "Signed by the second trusted key (rotation)",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0yIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.dEAukQxs2S1NuH4R6cyajcBT3dnD3DMnPgE44HvoqX32ZUjTv4uNUlHuPnJod11Kz2L9ya4UpPtxqDqOeB1cBA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_unknown_claims",
+      "description": "Unknown claims, unknown basis and unknown header fields are ignored",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIiwieF9mdXR1cmUiOnRydWV9.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJzb21lX2Z1dHVyZV9iYXNpcyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwLCJmdXR1cmVfY2xhaW0iOnsibmVzdGVkIjpbMSwyXX19.yIW2exJhdfrQXJ3J2RLdUyD-49i9BalJ8Gbb9mogs7mAPB49TRUmb25eJbFwoIbkIhI-j_L2EVQ_qZc_H2tfDA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "some_future_basis",
+          "iat": 1798758000,
+          "exp": 1800057600,
+          "future_claim": {
+            "nested": [
+              1,
+              2
+            ]
+          }
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_other_typ",
+      "description": "typ is informational and not checked",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6InNvbWV0aGluZy1lbHNlIiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.smXFaDBMyCieEB8IBQqetFT-fm07tm6hH8ftPGpX3_4PaLddhuyeyE0xHwDXVwBlpohWcCWTrpdv5uGzHmlgDQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_holder_without_name",
+      "description": "Holder line falls back to the masked email",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJlbWFpbF9tYXNrZWQiOiJq4oCi4oCi4oCiQGV4YW1wbGUuY29tIn0sImJhc2lzIjoicmVuZXdpbmciLCJpYXQiOjE3OTg3NTgwMDAsImV4cCI6MTgwMDA1NzYwMH0.BYoM2Ms12uRfXxa5Tdz-8lIf2WbSeVBnv3F1UMiz1Dp_U3IFAss77RffCnKnKEKFY4aTVWnFnmbLE2yyWyRfAg",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "j•••@example.com"
+      }
+    },
+    {
+      "name": "valid_empty_holder",
+      "description": "An empty holder gives an empty holder text",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6e30sImJhc2lzIjoicmVuZXdpbmciLCJpYXQiOjE3OTg3NTgwMDAsImV4cCI6MTgwMDA1NzYwMH0.cOxNYSt9HFrOBcUv2pUBcHz6io5xSh2NH7XAtrwOkTSOf_x8Nu4gWhhKk5rPhKCa3PEiSjAlNOi56EjzW30QDQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {},
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": ""
+      }
+    },
+    {
+      "name": "valid_unicode_holder",
+      "description": "Holder text is UTF-8",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiWm_DqyDFgXVrYXNpZXdpY3otw5HDusOxZXog5p2OIiwiZW1haWxfbWFza2VkIjoieuKAouKAouKAokDkvovjgYguanAifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.I_cFIfZBxqgsG__kk4YwMXyi2-kR5G7sKtxsG3oChhzgEOWw_WIk_yb-67K6b8AEywm0SZg_N3ViSF2MMyjXBQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Zoë Łukasiewicz-Ñúñez 李",
+            "email_masked": "z•••@例え.jp"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "Zoë Łukasiewicz-Ñúñez 李 (z•••@例え.jp)"
+      }
+    },
+    {
+      "name": "valid_iat_at_skew",
+      "description": "iat exactly CLOCK_SKEW ahead is accepted",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc2MTkwMCwiZXhwIjoxODAwMDU3NjAwfQ.VRM2iZ6JSRqO-zjTBQstwwEebBoZuE4nXFDPWdbRft-yFQVz4qXWPhCagV4X2VO5OFtyxzKaCRql54PZYuX2Dg",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798761900,
+          "exp": 1800057600
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_last_seen_at_skew",
+      "description": "now exactly CLOCK_SKEW before last_seen is accepted",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": 1798761900,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_last_seen_past",
+      "description": "last_seen in the past",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": 1798675200,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_one_second_left",
+      "description": "now = exp - 1 is still valid",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxNzk4NzYxNjAxfQ.7_WQUDaNiOFwNbjTM3tegQmaVzOQfemKLTj5eNsN74MfDFDgCYL31LSjRPdXyZO_ZKpPouLt_seFSPfGl3JxDw",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1798761601
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_surrounding_whitespace",
+      "description": "Surrounding whitespace (a file ending in a newline) is trimmed",
+      "token": " \teyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA\r\n",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "all"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "valid_one_product_accepted",
+      "description": "One accepted product is enough",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiY2xpIiwicmV2aWV3Il0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.4TYOA_LJQmX0hR7tZFEqyO8BQUWkXOXH2atsg9OcO1BZ_aX5iv0D3tXTXc-Vsyj6jfaLbaa-hsMbG4JtJY1SCg",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "review"
+      ],
+      "expected": {
+        "valid": true,
+        "lease": {
+          "v": 1,
+          "env": "test",
+          "lic": "00000000-0000-4000-8000-000000000001",
+          "products": [
+            "cli",
+            "review"
+          ],
+          "holder": {
+            "name": "Jane D.",
+            "email_masked": "j•••@example.com"
+          },
+          "basis": "renewing",
+          "iat": 1798758000,
+          "exp": 1800057600
+        },
+        "holder_text": "Jane D. (j•••@example.com)"
+      }
+    },
+    {
+      "name": "malformed_empty",
+      "description": "Empty token",
+      "token": "",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_two_parts",
+      "description": "Two parts",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_four_parts",
+      "description": "Four parts",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA.AAAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_empty_signature",
+      "description": "Third part empty",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_not_base64url",
+      "description": "A part with characters outside base64url",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.*eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_padding",
+      "description": "base64url must not be padded",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0=.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_header_not_json",
+      "description": "Header is not JSON",
+      "token": "bm90IGpzb24.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_header_array",
+      "description": "Header is a JSON array",
+      "token": "WyJFZERTQSJd.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_payload_not_json",
+      "description": "Correctly signed, but the payload is not JSON",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.bm90IGpzb24.iR3xnb-7chOkCC5nY2JwLTsVnHIbsIaEw1KIjcZSIn15DTjXMpM0zd5E8mDhhLLFKNtOINLy7XFTxa2Ke_DjAw",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_exp_string",
+      "description": "Correctly signed, exp is a string",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoiMTc5ODg0ODAwMCJ9.9Fz6C2qe37R5kUWOgyYf40F_1VIAhtdmD3sd0vCjb7dV3KvxSDq42yv92z2K5xnSVc3KNhLkj9sOkPJNBv35BA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_iat_fraction",
+      "description": "Correctly signed, iat is not an integer",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc2MTU5OS41LCJleHAiOjE4MDAwNTc2MDB9.qiaiLupcVKjtx1jEI8yqXX6Y4fi78rXJn-4vdL8p1CZGWfbpaFE2UDMkYxdq9YomaxZdTWylrxkyCJMHKVNyCQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_products_not_array",
+      "description": "Correctly signed, products is a string",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOiJhbGwiLCJob2xkZXIiOnsibmFtZSI6IkphbmUgRC4iLCJlbWFpbF9tYXNrZWQiOiJq4oCi4oCi4oCiQGV4YW1wbGUuY29tIn0sImJhc2lzIjoicmVuZXdpbmciLCJpYXQiOjE3OTg3NTgwMDAsImV4cCI6MTgwMDA1NzYwMH0.x7MAjFTF_-pNRPj_n396OouIVIcxK3rqWWstn_cAP2CiIul4ZOGfxVk1vT1JopNsTMDg_k8XFwotr4NDQg6FBQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_products_item",
+      "description": "Correctly signed, a product is not a string",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIiwxXSwiaG9sZGVyIjp7Im5hbWUiOiJKYW5lIEQuIiwiZW1haWxfbWFza2VkIjoiauKAouKAouKAokBleGFtcGxlLmNvbSJ9LCJiYXNpcyI6InJlbmV3aW5nIiwiaWF0IjoxNzk4NzU4MDAwLCJleHAiOjE4MDAwNTc2MDB9.1ALeeMTEen_4JXHatMsHATlH5If3JTJFxXPje68cdhuJ4cPe4AdScX1aYd2Kfg9nsnErW2_jL1Dvxonp9ThtBg",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_missing_exp",
+      "description": "Correctly signed, exp missing",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMH0.IGDVcMb4oUqf2nJsScPaAg384lpMlv9r2OKnIR7rq8--U9yKL6s170ZcfAWeU3QhFt9aXzS-2w3LTu3P2RjYAQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_holder_not_object",
+      "description": "Correctly signed, holder is a string",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6IkphbmUiLCJiYXNpcyI6InJlbmV3aW5nIiwiaWF0IjoxNzk4NzU4MDAwLCJleHAiOjE4MDAwNTc2MDB9.IM8X91_YaFoRD1oMuVlHrsOkNCyXy1CPInJpcRpFtHyuqfA7bN-g_PEYjFJddTHrFbXhoveDJWM_DUrFzyvqDQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "malformed_holder_name_not_string",
+      "description": "Correctly signed, holder.name is a number",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoxfSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.2fOCsus9x55IIh2vLiDMqp9Z3_9ftyKIHvaT74WQjcMmbmXEOi-LwfQnc7O3EHzIk6sycelVoEaIh-X461ieDw",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "malformed"
+      }
+    },
+    {
+      "name": "alg_hs256",
+      "description": "alg other than EdDSA, even with a valid Ed25519 signature",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.TWC6ddY4CgvNarCdbbxaqwRZOu8P4DoNx2tvVR1NrL7YXbPc-v4oVgaXogtA1NuXvBrr5rqGw16mIQNaIqh9Aw",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "unsupported_algorithm"
+      }
+    },
+    {
+      "name": "alg_none",
+      "description": "alg none",
+      "token": "eyJhbGciOiJub25lIiwidHlwIjoib2ZmbGluZS1sZWFzZStqd3QiLCJraWQiOiJ0ZXN0LTEifQ.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.XRp1IYcYt9dfpLXIa5IS3N2gb0qQ_wHzdKnBv5TF-KvjgWi2S1kvmIsEjEP-4QUtocbkAm-sLqSRZ6DgLWPEBw",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "unsupported_algorithm"
+      }
+    },
+    {
+      "name": "alg_missing",
+      "description": "No alg",
+      "token": "eyJ0eXAiOiJvZmZsaW5lLWxlYXNlK2p3dCIsImtpZCI6InRlc3QtMSJ9.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.on4OWg7QSFkvOdkfHv-UyFgsIfD4lI_VwjMJFhmBralJoK9Zb2Cccuv3BAeg6H1iPVY_XYVvaqV3XP0dOa1UDA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "unsupported_algorithm"
+      }
+    },
+    {
+      "name": "kid_unknown",
+      "description": "Signed by a key whose kid is not trusted",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC14In0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.dbvuQ5CoQ92Kwem4mCc1I8owyp3uWll2fYzVwjcvY5c-unIQsQoPWJjksjxipRFBuSIfmsKPYYULrNwKAguUDQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "unknown_key"
+      }
+    },
+    {
+      "name": "kid_missing",
+      "description": "No kid",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0In0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.4kkfJoVlBnGIU4EBo0axDu-R72SFRYaynkivdgl3sEe_qBnSSp04sIgX2TK-jJauo1KmrCvm1TlOaG5zyDVLCA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "unknown_key"
+      }
+    },
+    {
+      "name": "signature_payload_changed",
+      "description": "Payload replaced after signing (exp moved a year)",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODMwMjk3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "bad_signature"
+      }
+    },
+    {
+      "name": "signature_other_key",
+      "description": "kid test-1 but signed by another key",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.7zD2J09IF_goOi6Cf1t_isokGI23R0gZzgWRz_nvCMyozTlbSIuLCNCwiyhh607sv5LT2SrI_LkyeFTuyjTWBA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "bad_signature"
+      }
+    },
+    {
+      "name": "signature_truncated",
+      "description": "Signature shorter than 64 bytes",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fH",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "bad_signature"
+      }
+    },
+    {
+      "name": "version_2",
+      "description": "v = 2",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoyLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.fxtsDUJl1DYQl0-P4IWsdKZhK0p9E_RXKYw_cSms0InyeVMEYoD8mHk4LqHVOrYhNHpfUfdezekUX5mlrWD1DA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "unsupported_version"
+      }
+    },
+    {
+      "name": "version_string",
+      "description": "v must be the number 1",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoiMSIsImVudiI6InRlc3QiLCJsaWMiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJwcm9kdWN0cyI6WyJhbGwiXSwiaG9sZGVyIjp7Im5hbWUiOiJKYW5lIEQuIiwiZW1haWxfbWFza2VkIjoiauKAouKAouKAokBleGFtcGxlLmNvbSJ9LCJiYXNpcyI6InJlbmV3aW5nIiwiaWF0IjoxNzk4NzU4MDAwLCJleHAiOjE4MDAwNTc2MDB9.JtyslFrOoJ0MmJKuhHttWMrt6hE_YyBull6RQ4Tcx1GQATmEbE2YLObedXveVJYZTzqyWM--e2F7x3uNQ_FNBA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "unsupported_version"
+      }
+    },
+    {
+      "name": "env_other",
+      "description": "A lease from another environment",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJwcm9kdWN0aW9uIiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.dI_baymLAEC6LNkU47MhoLfcZrWzoeyT4pPPUMgvUHYSHIA1-DOkvNiY5iAvmC_dKZrvRcaeBIV_-TpCughtDw",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "wrong_environment"
+      }
+    },
+    {
+      "name": "products_none_accepted",
+      "description": "No accepted product",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYXN5bmNhcGkiXSwiaG9sZGVyIjp7Im5hbWUiOiJKYW5lIEQuIiwiZW1haWxfbWFza2VkIjoiauKAouKAouKAokBleGFtcGxlLmNvbSJ9LCJiYXNpcyI6InJlbmV3aW5nIiwiaWF0IjoxNzk4NzU4MDAwLCJleHAiOjE4MDAwNTc2MDB9.B6yY5lvaYtSnI5Z6_063tPUBvHnRwd7yCFUePZibeNegtNTLa7xlj3ljvQwwGvi2PuJyUAWVkNB3HvkZTqURAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "no_accepted_product"
+      }
+    },
+    {
+      "name": "products_empty",
+      "description": "Empty products",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOltdLCJob2xkZXIiOnsibmFtZSI6IkphbmUgRC4iLCJlbWFpbF9tYXNrZWQiOiJq4oCi4oCi4oCiQGV4YW1wbGUuY29tIn0sImJhc2lzIjoicmVuZXdpbmciLCJpYXQiOjE3OTg3NTgwMDAsImV4cCI6MTgwMDA1NzYwMH0.BLpYOkDzNuje8ibBMxJKF3i5YOzLSsTTfNByrsqSfHvzM_Ww_UqnW6LmnaZadN6DOxUeQIqJSG44k2O7AvvBAg",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "no_accepted_product"
+      }
+    },
+    {
+      "name": "iat_in_future",
+      "description": "iat one second past CLOCK_SKEW",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc2MTkwMSwiZXhwIjoxODAwMDU3NjAwfQ.8TkH2R1S_Pgb0Pi7jWyBVZDxFMX9-Uio0wbnDUXGHiwex_9dUsXT8h0Tjt6322Byw9u6IZzmD-S7DtCfIOdXAw",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "issued_in_future"
+      }
+    },
+    {
+      "name": "clock_set_back",
+      "description": "now more than CLOCK_SKEW before last_seen",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": 1798761901,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "clock_set_back"
+      }
+    },
+    {
+      "name": "expired_now",
+      "description": "now = exp",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxNzk4NzYxNjAwfQ.r2Iqrze3owLjEnFPeUgeyogvHjDdRzYhlu-knd2IwUQL7PZLdLfGJvWGn7nv--c5JGEpZa2O-wLffNy-xy8qCQ",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "expired"
+      }
+    },
+    {
+      "name": "expired_long_ago",
+      "description": "Expired a month ago",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5NDg3MzYwMCwiZXhwIjoxNzk2MTY5NjAwfQ.mjBN7IiVKEeZV_B6cRPkuMSgQ6LpQ-YZeCFseYxcM5GrHD_Ii3IOUjKwIvGUgsCTTsl6KDYbFoD1_4O8virMDA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "expired"
+      }
+    },
+    {
+      "name": "order_env_before_expiry",
+      "description": "Other environment and expired: wrong_environment",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJwcm9kdWN0aW9uIiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxNzk4Njc1MjAwfQ.z3xnSpZMRSqknyakaxDMHxDzzAqNQGCPxhPWqBECX9TIq9SkwuQOyIxEem7EPELUpgS7-jNkRiVsQB1zH6ifBg",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "wrong_environment"
+      }
+    },
+    {
+      "name": "order_signature_before_expiry",
+      "description": "Bad signature and expired: bad_signature",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxNzk4Njc1MjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "now": 1798761600,
+      "last_seen": null,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "bad_signature"
+      }
+    },
+    {
+      "name": "order_clock_before_expiry",
+      "description": "Clock set back and expired: clock_set_back",
+      "token": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxNzk4Njc1MjAwfQ.ieVoNYCuILeq8B1UgeIYUw0Q8e0EmBA4LR6T0r-PDgh7wh0pSpPL7S94Q5LlZ12ibDCiTNZD_x2xvzVXxcKXCg",
+      "now": 1798761600,
+      "last_seen": 1798848000,
+      "env": "test",
+      "accepted_products": [
+        "all",
+        "review"
+      ],
+      "expected": {
+        "valid": false,
+        "reason": "clock_set_back"
+      }
+    }
+  ],
+  "holder_line": {
+    "description": "Holder text for each holder shape; products build their holder line around it.",
+    "cases": [
+      {
+        "holder": {
+          "name": "Jane D.",
+          "email_masked": "j•••@example.com"
+        },
+        "text": "Jane D. (j•••@example.com)"
+      },
+      {
+        "holder": {
+          "email_masked": "j•••@example.com"
+        },
+        "text": "j•••@example.com"
+      },
+      {
+        "holder": {
+          "name": "Jane D."
+        },
+        "text": "Jane D."
+      },
+      {
+        "holder": {},
+        "text": ""
+      }
+    ]
+  },
+  "cache": {
+    "description": "docs/validating.md, Caching. The key is trimmed before hashing; the file name uses lowercase hex.",
+    "namespace": "review",
+    "key": "  KURKIK-REVIEW-0F1E2D3C-0000-4000-8000-00000000CAFE\n",
+    "sha256_hex": "253d87fbb8203352e495fe4f7a8870a88bdefe14a84ccf6467b3e39742b89216",
+    "file_name": "lease-review-253d87fbb8203352e495fe4f7a8870a88bdefe14a84ccf6467b3e39742b89216.json",
+    "file_content": {
+      "format": 1,
+      "lease": "eyJhbGciOiJFZERTQSIsInR5cCI6Im9mZmxpbmUtbGVhc2Urand0Iiwia2lkIjoidGVzdC0xIn0.eyJ2IjoxLCJlbnYiOiJ0ZXN0IiwibGljIjoiMDAwMDAwMDAtMDAwMC00MDAwLTgwMDAtMDAwMDAwMDAwMDAxIiwicHJvZHVjdHMiOlsiYWxsIl0sImhvbGRlciI6eyJuYW1lIjoiSmFuZSBELiIsImVtYWlsX21hc2tlZCI6ImrigKLigKLigKJAZXhhbXBsZS5jb20ifSwiYmFzaXMiOiJyZW5ld2luZyIsImlhdCI6MTc5ODc1ODAwMCwiZXhwIjoxODAwMDU3NjAwfQ.bnvnNIJ9Ec5k-OKLvKlzLk0CduA8a_ny5sy4_7fHUI2aXzlSvjsM9abF4l0QiG2HVsFCvCCXH47IX_M2vvHCAA",
+      "renewal_attempted_at": 1798675200,
+      "last_result": "issued"
+    },
+    "last_seen_file_name": "last-seen-review",
+    "last_seen_file_content": "1798761600\n"
+  }
+}
