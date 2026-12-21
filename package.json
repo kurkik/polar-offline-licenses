@@ -1,6 +1,6 @@
 {
   "name": "polar-offline-licenses",
-  "version": "1.0.0",
+  "version": "1.0.0-SNAPSHOT",
   "private": true,
   "type": "module",
   "description": "Offline licenses for Polar.sh license keys: a stateless Netlify Function signs short-lived Ed25519 offline keys after asking Polar.sh.",
