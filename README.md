@@ -74,7 +74,8 @@ license key itself renew online by themselves: [docs/validating.md](docs/validat
 2. `licensing.config.json`: your organization, your prefixes and benefit ids, and the page's wording:
    [docs/configuration.md](docs/configuration.md).
 3. `npm run keygen` for a signing key, then deploy to Netlify: [docs/deploying.md](docs/deploying.md).
-4. Your product: embed the public key and check offline keys as [docs/validating.md](docs/validating.md) describes.
+4. Your product: embed the public key and check offline keys as [docs/validating.md](docs/validating.md) describes,
+   with one of the [SDKs](sdk/README.md) (Java, Kotlin, TypeScript, Rust) or your own code.
 
 ## Compared with licensing services
 
@@ -105,6 +106,7 @@ project fits when Polar.sh is your store, and showing the buyer's name is enough
 | `scripts/keygen.mjs` | generates a signing key pair |
 | `spec/` | OpenAPI and Arazzo descriptions |
 | `test/` | vitest, Polar.sh mocked |
+| `sdk/` | client libraries for Java, Kotlin, TypeScript and Rust, with shared test data: [sdk/README.md](sdk/README.md) |
 
 ```bash
 npm install

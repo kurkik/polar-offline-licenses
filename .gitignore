@@ -6,3 +6,12 @@ coverage/
 .env
 .env.*
 .DS_Store
+# SDK builds
+sdk/**/target/
+sdk/**/build/
+sdk/**/dist/
+sdk/**/node_modules/
+.gradle/
+.kotlin/
+*.it.env
+sandbox-it.env

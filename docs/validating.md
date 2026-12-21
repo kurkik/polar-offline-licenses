@@ -73,6 +73,25 @@ flowchart TD
 `last_seen` is a small file per product (the plugin keeps it in its settings). Setting the clock back to keep an
 expired key alive fails at H.
 
+The first step that fails gives the reason. Every SDK reports the same codes, in this order:
+
+| Reason | Step | Means |
+|---|---|---|
+| `malformed` | B, and after D | not three non-empty unpadded base64url parts; header or payload not a JSON object; a claim of the wrong type (`env`, `lic`, `basis` strings; `products` strings; `holder` an object with optional string `name` and `email_masked`; `iat`, `exp` integers) |
+| `unsupported_algorithm` | B | `alg` is not `EdDSA` |
+| `unknown_key` | C | no `kid`, or not in `PUBLIC_KEYS` |
+| `bad_signature` | D | the signature does not verify, including a signature that is not 64 bytes |
+| `unsupported_version` | E | `v` is not the number `1` (checked before the other claims' types) |
+| `wrong_environment` | E | `env` differs from `ENV` |
+| `no_accepted_product` | F | no product in `ACCEPTED_PRODUCTS` |
+| `issued_in_future` | G | `iat` > now + `CLOCK_SKEW` |
+| `clock_set_back` | H | now < `last_seen` − `CLOCK_SKEW` |
+| `expired` | I | now ≥ `exp` |
+
+Surrounding whitespace is trimmed before the check. `typ` and unknown header fields and claims are ignored. The holder
+text is `name (email_masked)`, or whichever of the two exists, or empty. The cases every SDK runs are in
+[sdk/testdata/vectors.json](../sdk/testdata/vectors.json).
+
 ## When a product goes online
 
 | Trigger | License key | Offline key |
@@ -150,7 +169,84 @@ This is what discourages sharing, so it is not optional:
 - Offline keys aren't cached: they are read from their source every run.
 - `licence clear` removes the stored key and its cached lease.
 
+### Files
+
+All SDKs read and write the same files, so products built with different SDKs can share a cache directory.
+
+| File | Content |
+|---|---|
+| `lease-<namespace>-<sha256>.json` | the cached lease of one license key |
+| `last-seen-<namespace>` | one line: the latest time the check passed, Unix seconds |
+
+- `<namespace>` is a product setting (Kurkik: `cli`, `review`), so two products sharing a directory keep apart.
+- `<sha256>` is the lowercase hex SHA-256 of the license key after trimming surrounding whitespace.
+- Directory: the product's override variable (Kurkik: `KURKIK_CACHE`), else its state directory: macOS
+  `~/Library/Application Support/<app>`, Windows `%LOCALAPPDATA%\<app>`, elsewhere `$XDG_STATE_HOME/<app>`
+  (default `~/.local/state/<app>`).
+
+```json
+{ "format": 1, "lease": "<offline key>", "renewal_attempted_at": 1798675200, "last_result": "issued" }
+```
+
+| Field | Meaning |
+|---|---|
+| `format` | `1` |
+| `lease` | the lease, a compact JWS; absent after a `403` |
+| `renewal_attempted_at` | when the last renewal was attempted (recorded before the request), Unix seconds |
+| `last_result` | `issued` (200), `no_access` (403), `rejected` (400), `unavailable` (anything else) |
+
+Writes go to a temporary file in the same directory, then a rename, so a crash never leaves half a file. Files are
+created readable by the user only where the OS supports it. Unknown fields are ignored when read and dropped on the
+next write. A file that isn't valid JSON is treated as absent and replaced at the next renewal.
+
+### What the SDK does with them
+
+| When | What happens to the lease file |
+|---|---|
+| a licensed operation, file has a valid lease | read only; renewed in the background once `RENEW_INTERVAL` has passed since `renewal_attempted_at` |
+| renewal starts | `renewal_attempted_at` = now, written before the request |
+| `200` that passes the check | `lease` replaced, `last_result: issued` |
+| `200` that fails the check, `400`, `429`, `5xx`, no network | `lease` kept, `last_result` updated |
+| `403` | `lease` removed, `last_result: no_access` |
+| `licence clear` | file deleted |
+
+`last-seen-<namespace>` is written after a passing check, at most once an hour.
+
+### Finding, checking and moving them by hand
+
+Find the file for a key:
+
+```bash
+printf %s "$LICENSE_KEY" | shasum -a 256
+```
+
+```bash
+ls "$KURKIK_CACHE"/lease-review-*.json
+```
+
+Read the lease's claims (holder, products, `exp`):
+
+```bash
+jq -r .lease lease-review-<sha256>.json | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null; echo
+```
+
+Update it by hand, for example with a fresh offline key from the page: put the new key in `lease`, and set
+`renewal_attempted_at` to `0` so the product tries to renew at its next run. The product checks the lease on every
+read, so a key that is wrong for it is rejected, not trusted.
+
+Moving to a machine without network access:
+
+- **Simplest:** don't move the cache. Get an offline key from the page and give it to the product through
+  `KURKIK_LICENSE_LEASE` or `KURKIK_LICENSE_LEASE_FILE`. It never touches the cache or the network.
+- **Copying the cache:** copy `lease-<namespace>-<sha256>.json` and configure the same license key on the target. The
+  lease works there until its `exp`. It can't be renewed without network, so it lasts at most `LEASE_TTL` from its
+  last renewal; an offline key from the page can last longer.
+- Don't copy `last-seen-<namespace>` from a machine whose clock is ahead of the target's: the check would fail with
+  `clock_set_back`. Leave it behind; the target writes its own.
+
 ## Tests a product implementation should have
+
+- Every case in [sdk/testdata/vectors.json](../sdk/testdata/vectors.json).
 
 - Each check step rejects on its own: wrong `alg`, unknown `kid`, bad signature, `v` ≠ 1, another `env`, no accepted
   product, `iat` too far ahead, clock set back, expired.
