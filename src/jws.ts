@@ -31,3 +31,18 @@ export async function signJws(header: Record<string, unknown>, payload: Record<s
   const sig = new Uint8Array(await crypto.subtle.sign({ name: "Ed25519" }, key, encoder.encode(input)));
   return `${input}.${base64url(sig)}`;
 }
+
+let derived: { source: string; x: Promise<string> } | undefined;
+
+/** The raw public key (base64url, the JWK `x`) of a base64 PKCS#8 Ed25519 private key, once per isolate. */
+export function publicKeyOf(pkcs8Base64: string): Promise<string> {
+  if (derived?.source !== pkcs8Base64) {
+    const x = crypto.subtle
+      .importKey("pkcs8", fromBase64(pkcs8Base64), { name: "Ed25519" }, true, ["sign"])
+      .then((k) => crypto.subtle.exportKey("jwk", k))
+      .then((jwk) => jwk.x!);
+    x.catch(() => (derived = undefined));
+    derived = { source: pkcs8Base64, x };
+  }
+  return derived.x;
+}

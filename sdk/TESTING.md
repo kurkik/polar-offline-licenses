@@ -93,9 +93,9 @@ Running the script again repairs what changed and recreates the trial after it e
 
 | Variable | Default | Secret |
 |---|---|---|
-| `POL_IT_SERVER_URL` | `https://license-sandbox.pavelon.dev` | no |
+| `POL_IT_SERVER_URL` | the built-in `sandbox` deployment's server URL | no |
 | `POL_IT_ENV` | `sandbox` | no |
-| `POL_IT_PUBLIC_KEYS` | `sandbox-2026-12:fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ` (`kid:key`, comma-separated) | no |
+| `POL_IT_PUBLIC_KEYS` | the SDK's built-in `sandbox` deployment (from `licensing.config.json`); set it (`kid:key`, comma-separated) only for another deployment | no |
 | `POL_IT_ACCEPTED` | `all,review` | no |
 | `POL_IT_KEY_*` | none: the test is skipped | **yes** |
 

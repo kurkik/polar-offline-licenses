@@ -295,7 +295,25 @@ describe("status mapping", () => {
   it("GET /healthz", async () => {
     const res = await handle(new Request("https://license.test/healthz"), makeEnv(keys.signingKey, { ENV: "production" }), NOW);
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ ok: true, env: "production" });
+    expect(await res.json()).toEqual({ ok: true, env: "production", kid: "test-kid" });
+  });
+
+  it("GET /healthz is 503 when SIGNING_KEY is not the key of PUBLIC_KEYS[KID], and the lease is refused", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const other = await keypair();
+    const env = makeEnv(keys.signingKey, { PUBLIC_KEYS: { "test-kid": other.publicKeyB64url } });
+    const res = await handle(new Request("https://license.test/healthz"), env, NOW);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ ok: false, env: "sandbox", problem: "signing_key_mismatch" });
+    mockPolar({ grants: [{ subscription_id: null }] });
+    expect((await handle(leaseRequest({ key: "KURKIK-CLI-1" }), env, NOW)).status).toBe(500);
+  });
+
+  it("GET /healthz is 503 when settings are missing, without saying which", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await handle(new Request("https://license.test/healthz"), { LICENSE_ENV: "sandbox" }, NOW);
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ ok: false, env: "sandbox", problem: "misconfigured" });
   });
 });
 
