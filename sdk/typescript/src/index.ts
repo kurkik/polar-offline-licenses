@@ -36,3 +36,4 @@ export {
   type RequestOptions,
   type Unavailable,
 } from "./client.js";
+export { Deployments, type Deployment, type DeploymentName } from "./deployment.js";
