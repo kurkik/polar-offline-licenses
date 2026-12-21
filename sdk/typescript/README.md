@@ -24,13 +24,10 @@ npm install polar-offline-licenses
 A product that only accepts offline keys needs only the verifier: no network, no disk.
 
 ```ts
-import { Verifier, holderText } from "polar-offline-licenses";
+import { Deployments, Verifier, holderText } from "polar-offline-licenses";
 
-const verifier = new Verifier({
-  publicKeys: { "sandbox-2026-12": "fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ" }, // kid -> raw Ed25519 key, base64url
-  env: "sandbox",
-  acceptedProducts: ["all", "review"],
-});
+// serverUrl, env and publicKeys of the built-in sandbox deployment; or pass your own
+const verifier = new Verifier({ ...Deployments.get("sandbox"), acceptedProducts: ["all", "review"] });
 
 const result = await verifier.verify(offlineKey); // now and last-seen are optional arguments
 if (result.valid) {
@@ -57,13 +54,11 @@ every claim as sent. `Holder` is `{ name?, emailMasked? }`; `holderText(holder)`
 records last-seen.
 
 ```ts
-import { FileKeyStore, Licensing } from "polar-offline-licenses/node";
+import { Deployments, FileKeyStore, Licensing } from "polar-offline-licenses/node";
 
 const licensing = new Licensing({
-  publicKeys: { "sandbox-2026-12": "fP4HGLM7kPVKxx-8PbmNnYBRxe1cAliYpGGaKPWcREQ" },
-  env: "sandbox",
+  ...Deployments.get("sandbox"),         // serverUrl, env, publicKeys
   acceptedProducts: ["all", "review"],
-  serverUrl: "https://license-sandbox.pavelon.dev",
   namespace: "review",                  // cache files: lease-review-<sha256>.json, last-seen-review
   appName: "kurkik",                    // state directory, e.g. ~/.local/state/kurkik
   cacheDirEnv: "KURKIK_CACHE",
@@ -107,6 +102,16 @@ Commands of a product map to these methods:
 | `licence status` | `await licensing.describe()`: every source, its check, the lease file's path, last attempt and result; no network, no writes |
 | path of a key's lease file | `licensing.cacheFile(licenseKey)` |
 
+## Built-in deployments
+
+`Deployments.get("sandbox")` and `Deployments.get("production")` return `{ serverUrl, env, kid, publicKeys }` of the
+deployments this repository runs. They are copied from `licensing.config.json` into `src/deployments.ts` by
+`npm run sdk:deployments` at the repository root (never edit that file by hand), so a new key reaches products with an
+SDK release; nothing is fetched at run time. The field names match the settings, so a deployment can be spread into
+`VerifierConfig` or `LicensingConfig`. Production has no key yet: its `publicKeys` is empty and a verifier built from
+it rejects every token with `unknown_key`. Products running their own server pass their own `serverUrl`, `env` and
+`publicKeys`.
+
 ## Configuration
 
 `VerifierConfig` (core) and `LicensingConfig` (`/node`, extends it). Nothing product-specific is built in.
@@ -126,7 +131,7 @@ Commands of a product map to these methods:
 | `renewIntervalSeconds` | `86400` | `RENEW_INTERVAL` |
 | `firstFetchTimeoutMs` | `10000` | `FIRST_FETCH_TIMEOUT` |
 | `renewTimeoutMs` | `30000` | timeout of a background renewal |
-| `endingSoonSeconds` | `259200` | `ENDING_SOON` (offline keys) |
+| `endingSoonSeconds` | `259200` | `ENDING_SOON`: an offline key is ending soon when now ≥ `exp` − this |
 | `exitWaitMs` | `2000` | default wait of `awaitIdle()` |
 | `clock` | `Date` | `{ now(): number }` in milliseconds; inject one in tests |
 | `variables` | `process.env` | where variables are read from |
@@ -153,8 +158,9 @@ Unit tests, every case of [../testdata/vectors.json](../testdata/vectors.json) (
 `node:http` fake server (200, 400, 403, 429, 500, a timeout, a refused connection, 200 without a lease, 200 with a lease
 that fails the check) and the cache files.
 
-Integration tests against a sandbox deployment, per [../TESTING.md](../TESTING.md). Tests whose `POL_IT_KEY_*` is
-missing are skipped; the suite makes at most 12 requests.
+Integration tests against a sandbox deployment, per [../TESTING.md](../TESTING.md). Server URL, environment and public
+keys default to the built-in `sandbox` deployment; set `POL_IT_SERVER_URL`, `POL_IT_ENV` and `POL_IT_PUBLIC_KEYS` only
+for another deployment. Tests whose `POL_IT_KEY_*` is missing are skipped; the suite makes at most 12 requests.
 
 ```bash
 set -a; . ~/.config/polar-offline-licenses/sandbox-it.env; set +a
