@@ -15,8 +15,10 @@ export const DEPLOYMENTS_DATA = {
     "production": {
       "server_url": "https://license.pavelon.dev",
       "env": "production",
-      "kid": "production-REPLACE-ME",
-      "public_keys": {}
+      "kid": "production-2027-01",
+      "public_keys": {
+        "production-2027-01": "n1IA3RiN2XwxiijDh3tNDcQbJQ4Zy_OEQxGPg-4vBrc"
+      }
     }
   }
 } as const;

@@ -59,7 +59,7 @@ class DeploymentsTest {
     }
 
     @Test
-    fun productionHasNoKeysYetSoEverythingIsUnknownKey() {
+    fun productionTrustsOnlyItsOwnKey() {
         val production = Deployments.get("production")
         assertEquals("production", production.env())
         val verifier = verifier { deployment(production); acceptedProducts("all", "review") }
@@ -67,9 +67,9 @@ class DeploymentsTest {
             val r = verifier.verify(c["token"] as String, Instant.ofEpochSecond(c["now"] as Long))
             assertEquals(Reason.UNKNOWN_KEY, r.reasonOrNull(), c["name"] as String)
         }
-        // A lease signed for production by anyone: still unknown_key, never valid.
-        val forged = TestSigner(production.kid() ?: "production-1")
+        // A lease naming production's kid but signed by anyone else: never valid.
+        val forged = TestSigner(production.kid())
             .sign(TestSigner.claims(1_798_758_000, 86_400) + ("env" to "production"))
-        assertEquals(Reason.UNKNOWN_KEY, verifier.verify(forged).reasonOrNull())
+        assertEquals(Reason.BAD_SIGNATURE, verifier.verify(forged).reasonOrNull())
     }
 }

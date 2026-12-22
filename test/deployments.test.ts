@@ -22,7 +22,7 @@ describe("built-in deployments", () => {
         expect(Buffer.from(x, "base64url").length, `${name} ${kid}`).toBe(32);
         expect(x, `${name} ${kid}`).toMatch(/^[A-Za-z0-9_-]{43}$/);
       }
-      // Production has no key yet; every environment that has keys must name one of them as KID.
+      // An environment may have no key yet; every one that has keys must name one of them as KID.
       if (Object.keys(e.PUBLIC_KEYS ?? {}).length > 0) expect(Object.keys(e.PUBLIC_KEYS!)).toContain(e.KID);
     }
   });

@@ -152,8 +152,8 @@ From this directory, with JDK 17 or newer, after installing the Java SDK into yo
 ```
 
 runs every case of [`../testdata/vectors.json`](../testdata/vectors.json) (read at test time) through the Kotlin API,
-the builder tests (each builder gives what the Java builder gives), the built-in deployments (`production` has no key
-yet, so every lease is `unknown_key`), and licensing round trips against a fake server on the JDK's `HttpServer`.
+the builder tests (each builder gives what the Java builder gives), the built-in deployments (`production` trusts
+only its own key), and licensing round trips against a fake server on the JDK's `HttpServer`.
 
 Integration tests call a deployed sandbox server ([TESTING.md](../TESTING.md)); they are skipped when no
 `POL_IT_KEY_*` variable is set, and make 11 requests:

@@ -143,10 +143,11 @@ describe("Netlify functions", () => {
     expect(sandbox).toMatchObject({ env: "sandbox", polarApi: "https://sandbox-api.polar.sh", kid: "sandbox-2027-01", leaseTtl: 15 * DAY, offlineYearlyTtl: 90 * DAY });
     expect(sandbox.publicKeys).toEqual({ "sandbox-2027-01": "tllk55xPXXQ1YKkvanv3amRvvKWEhlonClEams_hTkQ" });
     expect(sandbox.products.find(([p]) => p === "KURKIK-CLI")![1].benefit_id).toBe("697fe6fa-eb53-405a-9ee1-31986819c621");
-    // Production has no signing key yet, so it refuses to load until PUBLIC_KEYS has its KID.
-    expect(() => loadConfig({ LICENSE_ENV: "production", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k" })).toThrow(/PUBLIC_KEYS/);
-    const production = loadConfig({ LICENSE_ENV: "production", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k", PUBLIC_KEYS: '{"production-REPLACE-ME":"x"}' });
-    expect(production).toMatchObject({ env: "production", polarApi: "https://api.polar.sh" });
+    // A KID that PUBLIC_KEYS doesn't have refuses to load.
+    expect(() => loadConfig({ LICENSE_ENV: "production", KID: "production-missing", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k" })).toThrow(/PUBLIC_KEYS/);
+    const production = loadConfig({ LICENSE_ENV: "production", POLAR_READ_TOKEN: "t", SIGNING_KEY: "k" });
+    expect(production).toMatchObject({ env: "production", polarApi: "https://api.polar.sh", kid: "production-2027-01" });
+    expect(production.publicKeys).toEqual({ "production-2027-01": "n1IA3RiN2XwxiijDh3tNDcQbJQ4Zy_OEQxGPg-4vBrc" });
     expect([...production.offlineProducts]).toEqual(["all", "review", "cli"]);
   });
 

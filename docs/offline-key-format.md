@@ -61,7 +61,7 @@ Kurkik's keys today:
 | Environment | kid | Public key (raw, base64url) |
 |---|---|---|
 | sandbox | `sandbox-2027-01` | `tllk55xPXXQ1YKkvanv3amRvvKWEhlonClEams_hTkQ` |
-| production | not generated yet | |
+| production | `production-2027-01` | `n1IA3RiN2XwxiijDh3tNDcQbJQ4Zy_OEQxGPg-4vBrc` |
 
 **Rotation**:
 

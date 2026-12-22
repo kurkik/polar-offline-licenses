@@ -9,7 +9,8 @@
     "file_name": "kurkik-offline-key.txt",
     "lease_env": "KURKIK_LICENSE_LEASE",
     "lease_file_env": "KURKIK_LICENSE_LEASE_FILE",
-    "env_reader": "Kurkik CLI and Review"
+    "env_reader": "Kurkik CLI and Review",
+    "source_url": "https://github.com/kurkik/polar-offline-licenses"
   },
   "products": {
     "all": { "name": "All Products Pack: Kurkik CLI and Kurkik Review", "set_commands": ["kurkik licence set", "kurkik-review licence set"] },
@@ -48,8 +49,8 @@
       "OFFLINE_TTL_MONTHLY": "15d",
       "OFFLINE_TTL_YEARLY": "90d",
       "SERVER_URL": "https://license.pavelon.dev",
-      "KID": "production-REPLACE-ME",
-      "PUBLIC_KEYS": {},
+      "KID": "production-2027-01",
+      "PUBLIC_KEYS": { "production-2027-01": "n1IA3RiN2XwxiijDh3tNDcQbJQ4Zy_OEQxGPg-4vBrc" },
       "PRODUCTS": {
         "KURKIK-ALL": { "product": "all", "benefit_id": "3fc38087-11ee-4a3a-b1c2-60775026cb0f" },
         "ASYNCAPI": { "product": "asyncapi", "benefit_id": "bccfaabd-0b17-4dea-807f-1f1b71e7e413" },

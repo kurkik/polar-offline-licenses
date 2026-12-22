@@ -97,7 +97,6 @@ then the union.
 `src/main/resources/io/github/kurkik/offlinelicenses/deployments.json`. That file is generated from the repository's
 `licensing.config.json` by `npm run sdk:deployments` (repository root), and the root `npm test` fails when it is stale:
 never edit it by hand. A new key reaches products through an SDK release; keys are never fetched at run time.
-`production` has no key yet: a verifier built from it rejects every lease with `unknown_key`.
 
 ## Configuration
 

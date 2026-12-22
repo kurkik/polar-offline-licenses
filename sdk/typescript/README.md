@@ -108,8 +108,7 @@ Commands of a product map to these methods:
 deployments this repository runs. They are copied from `licensing.config.json` into `src/deployments.ts` by
 `npm run sdk:deployments` at the repository root (never edit that file by hand), so a new key reaches products with an
 SDK release; nothing is fetched at run time. The field names match the settings, so a deployment can be spread into
-`VerifierConfig` or `LicensingConfig`. Production has no key yet: its `publicKeys` is empty and a verifier built from
-it rejects every token with `unknown_key`. Products running their own server pass their own `serverUrl`, `env` and
+`VerifierConfig` or `LicensingConfig`. Products running their own server pass their own `serverUrl`, `env` and
 `publicKeys`.
 
 ## Configuration

@@ -101,4 +101,4 @@ its own 404, because it then looks for a static file; a deployed site returns th
 | Environment | Site | `LICENSE_ENV` | kid |
 |---|---|---|---|
 | sandbox | https://license-sandbox.pavelon.dev | `sandbox` | `sandbox-2027-01` |
-| production | https://license.pavelon.dev | `production` | not generated yet |
+| production | https://license.pavelon.dev | `production` | `production-2027-01` |
