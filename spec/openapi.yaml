@@ -290,6 +290,10 @@ components:
             lease_file_env: { type: string, description: Environment variable naming a file with the offline key. }
             env_reader: { type: string }
             source_url: { type: string, format: uri }
+            operator: { type: string, description: Who runs the page. }
+            contact_email: { type: string, format: email }
+            terms_url: { type: string, format: uri }
+            privacy_url: { type: string, format: uri }
         products:
           type: object
           additionalProperties:

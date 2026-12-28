@@ -189,6 +189,23 @@ async function loadInfo() {
     $("source-link").href = page.source_url;
     show($("source"), true);
   }
+  if (page.terms_url) {
+    $("terms-link").href = page.terms_url;
+    show($("terms-link"), true);
+  }
+  if (page.privacy_url) {
+    for (const a of document.querySelectorAll("a.privacy-link")) a.href = page.privacy_url;
+    show($("privacy-link"), true);
+    show($("privacy-note"), true);
+  }
+  show($("legal"), Boolean(page.terms_url || page.privacy_url));
+  if (page.operator) $("operator-name").textContent = page.operator;
+  if (page.contact_email) {
+    $("contact-link").href = `mailto:${page.contact_email}`;
+    $("contact-link").textContent = page.contact_email;
+    show($("contact-link"), true);
+  }
+  show($("operator"), Boolean(page.operator || page.contact_email));
   if (INFO.env && INFO.env !== "production") {
     $("env-badge").textContent = INFO.env;
     show($("env-badge"), true);

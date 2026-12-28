@@ -47,6 +47,13 @@ export interface PageSettings {
   env_reader?: string;
   /** Link to the source and docs, shown in the footer. */
   source_url?: string;
+  /** Who runs this page, shown in the footer. */
+  operator?: string;
+  /** Contact address, shown in the footer. */
+  contact_email?: string;
+  /** The operator's terms of use and privacy policy, linked in the footer. */
+  terms_url?: string;
+  privacy_url?: string;
 }
 
 export interface ProductSettings {

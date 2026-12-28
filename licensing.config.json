@@ -10,12 +10,16 @@
     "lease_env": "KURKIK_LICENSE_LEASE",
     "lease_file_env": "KURKIK_LICENSE_LEASE_FILE",
     "env_reader": "Kurkik CLI and Review",
-    "source_url": "https://github.com/kurkik/polar-offline-licenses"
+    "source_url": "https://github.com/kurkik/polar-offline-licenses",
+    "operator": "Run by Pavel Bodiachevskii, individual entrepreneur, Republic of Armenia.",
+    "contact_email": "pavelbodyachevskiy@gmail.com",
+    "terms_url": "https://kurkik.pavelon.dev/terms/",
+    "privacy_url": "https://kurkik.pavelon.dev/privacy/"
   },
   "products": {
-    "all": { "name": "All Products Pack: Kurkik CLI and Kurkik Review", "set_commands": ["kurkik licence set", "kurkik-review licence set"] },
-    "review": { "name": "Kurkik Review", "set_commands": ["kurkik-review licence set"] },
-    "cli": { "name": "Kurkik CLI", "set_commands": ["kurkik licence set"] },
+    "all": { "name": "All Products Pack: Kurkik CLI and Kurkik Review", "set_commands": ["kurkik license set", "kurkikr license set"] },
+    "review": { "name": "Kurkik Review", "set_commands": ["kurkikr license set"] },
+    "cli": { "name": "Kurkik CLI", "set_commands": ["kurkik license set"] },
     "asyncapi": { "name": "AsyncAPI plugin for JetBrains IDEs", "set_commands": [] }
   },
   "environments": {

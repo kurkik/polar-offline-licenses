@@ -38,7 +38,11 @@ Do the same in the Polar.sh sandbox (sandbox.polar.sh) for a sandbox environment
     "lease_env": "ACME_LICENSE_LEASE",      // optional: variable your product reads an offline key from
     "lease_file_env": "ACME_LICENSE_LEASE_FILE", // optional: variable naming a file with an offline key
     "env_reader": "Acme Pro",               // optional: "read by …" after the variable
-    "source_url": "https://github.com/…"   // optional: footer link to the source
+    "source_url": "https://github.com/…",  // optional: footer link to the source
+    "operator": "Run by Acme Ltd.",         // optional: who runs the page, shown in the footer
+    "contact_email": "support@acme.example", // optional: footer contact
+    "terms_url": "https://…/terms",         // optional: footer link to your terms
+    "privacy_url": "https://…/privacy"      // optional: your privacy policy, linked by the form and in the footer
   },
   "products": {                            // by product code: display name, and commands that store an offline key
     "pro": { "name": "Acme Pro", "set_commands": ["acme license set"] }

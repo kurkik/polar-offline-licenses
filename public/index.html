@@ -27,6 +27,8 @@
       </div>
       <p class="hint">Where's my key? In your confirmation email<span class="needs-portal" hidden>, or sign in to your
         <a class="portal-link" href="#">polar.sh portal</a> with your email</span>.</p>
+      <p class="hint">Your license key is sent to the license server, which checks it with polar.sh.<span id="privacy-note" hidden>
+        See the <a class="privacy-link" href="#">Privacy Policy</a>.</span></p>
     </form>
 
     <p id="message" class="message" role="alert" hidden></p>
@@ -54,15 +56,18 @@
         <ul id="usage" class="usage"></ul>
       </div>
       <p class="hint">Keep the offline key private: it shows your name and email to anyone who uses it. It works on any
-        of your machines until the date above.</p>
+        of your machines until the date above, even if you cancel or are refunded before then.</p>
     </section>
 
     <footer>
-      <p>This page stores nothing. Your license key goes to the license server, which asks polar.sh and keeps no
-        record. The offline key is only kept in this page's memory, and the download is made on your computer.</p>
+      <p>This page sets no cookies and stores nothing in your browser. The license server asks polar.sh about your key
+        and does not save it; its hosting provider may log requests, including your IP address. The offline key is only
+        kept in this page's memory, and the download is made on your computer.</p>
       <p class="needs-portal" hidden><a class="portal-link" href="#">Your polar.sh portal</a>: license keys, invoices,
         subscription.</p>
       <p id="source" hidden>Open source: <a id="source-link" href="#">how offline keys are issued and checked</a>.</p>
+      <p id="legal" hidden><a id="terms-link" href="#" hidden>Terms of Use</a> <a id="privacy-link" class="privacy-link" href="#" hidden>Privacy Policy</a></p>
+      <p id="operator" hidden><span id="operator-name"></span> <a id="contact-link" href="#" hidden></a></p>
     </footer>
   </main>
 </body>
