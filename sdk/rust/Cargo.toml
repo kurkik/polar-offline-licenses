@@ -1,8 +1,9 @@
 [package]
 name = "polar-offline-licenses"
-version = "1.0.0-SNAPSHOT"
+version = "1.0.0-rc.1"
 edition = "2024"
 rust-version = "1.85"
+authors = ["Pavel Bodiachevskii"]
 license = "Apache-2.0"
 description = "Check Ed25519-signed offline keys (leases) issued from Polar.sh license keys, and keep them renewed"
 repository = "https://github.com/kurkik/polar-offline-licenses"

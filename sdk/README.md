@@ -4,8 +4,8 @@ Libraries that check offline keys and keep leases for products that use this ser
 [docs/validating.md](../docs/validating.md). Products, variable names and the cache directory are settings. Public keys,
 environment and server URL are settings too, with the deployments this repository runs built in (below).
 
-> **Status: in development, `1.0.0-SNAPSHOT`.** Nothing is published yet. `1.0.0` comes when all four pass their
-> unit and integration tests.
+> **Status:** the Rust SDK is a release candidate, `1.0.0-rc.1`, on crates.io. Java, Kotlin and TypeScript are in
+> development, `1.0.0-SNAPSHOT`, and not published yet.
 
 | SDK | For | Minimum | Runtime dependencies | Package (from 1.0.0) | Guide |
 |---|---|---|---|---|---|
