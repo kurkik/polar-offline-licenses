@@ -4,11 +4,11 @@ Check offline keys (leases) issued by a [polar-offline-licenses](https://github.
 server, and keep them renewed. Implements [docs/validating.md](https://github.com/kurkik/polar-offline-licenses/blob/master/docs/validating.md); the other SDKs
 ([sdk/](https://github.com/kurkik/polar-offline-licenses/blob/master/sdk/README.md)) behave the same and share the cache files.
 
-> **Status: `1.0.0-SNAPSHOT`, not published.** Rust 1.85 or newer, edition 2024.
+> **Status: release candidate, `1.0.0-rc.1`.** Rust 1.85 or newer, edition 2024.
 
 ```toml
 [dependencies]
-polar-offline-licenses = { git = "https://github.com/kurkik/polar-offline-licenses" } # until 1.0.0 is on crates.io
+polar-offline-licenses = "1.0.0-rc.1"
 ```
 
 | Layer | Use it for | Network | Disk |
