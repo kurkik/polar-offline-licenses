@@ -1,7 +1,8 @@
 # Releasing the SDKs
 
-All four SDKs and the server move from `1.0.0-SNAPSHOT` to `1.0.0` together, once each passes its unit and
-integration tests ([TESTING.md](TESTING.md)). `-SNAPSHOT` versions are never published.
+All four SDKs and the server move to `1.0.0` together, once each passes its unit and integration tests
+([TESTING.md](TESTING.md)). Before that, an SDK can publish release candidates (`1.0.0-rc.1`, `-rc.2`, …) on its own,
+from a branch named like `release/rust-sdk-1.0.0-rc.1`. `-SNAPSHOT` versions are never published.
 
 No credentials live in this repository. Each step below names where yours are kept.
 
@@ -137,20 +138,45 @@ npm view polar-offline-licenses@1.0.0 version dist.integrity
 
 ## crates.io: Rust
 
-**Once**
+The workflow [rust-sdk-release.yml](../.github/workflows/rust-sdk-release.yml) publishes. On a pull request it only runs
+the checks and a publish dry run. On a tag `rust-sdk/v<version>` it also requires that the tag is signed, that its commit
+is on `master` and that the version is the one in `Cargo.toml`; then it publishes and drafts the GitHub release.
 
-1. Log in to crates.io with GitHub, create an API token with the `publish-new` and `publish-update` scopes, and run
-   `cargo login` (it stays in `~/.cargo/credentials.toml`).
-2. After `1.0.0` exists: crates.io → the crate → Settings → Trusted Publishing → GitHub, this repository, workflow
-   `rust-sdk-release.yml`. Later releases need no token; revoke the one from step 1 if you like.
+**Once, before the first release**
 
-**Release**: the first time locally, from `sdk/rust`:
+1. GitHub → the repository → Settings → Environments → New environment `crates-io`. Add yourself as a required reviewer,
+   so nothing is published without your approval, and limit deployments to tags matching `rust-sdk/v*`.
+2. crates.io accepts trusted publishing only for a crate that exists, so the first release needs a token. Log in to
+   crates.io with GitHub, verify your email address there, and create an API token with only the `publish-new` scope,
+   limited to the crate `polar-offline-licenses`, with a short expiry. Store it as the **environment** secret
+   `CARGO_REGISTRY_TOKEN` of `crates-io` (not a repository secret).
 
-```bash
-cargo publish
-```
+**Once, after the first release** (a release candidate counts)
 
-Later: push the tag `rust-sdk/v1.0.1`; the workflow publishes.
+1. crates.io → the crate → Settings → Trusted Publishing → GitHub: owner `kurkik`, repository `polar-offline-licenses`,
+   workflow `rust-sdk-release.yml`, environment `crates-io`.
+2. Delete the `CARGO_REGISTRY_TOKEN` secret and revoke the token on crates.io. From then on the workflow gets a
+   short-lived token for each release.
+
+**Release**
+
+1. On a branch `release/rust-sdk-<version>`: the version in `sdk/rust/Cargo.toml` and `sdk/rust/README.md`, then
+   `cargo check` in `sdk/rust` to update `Cargo.lock`. Open a pull request, wait for the workflow, merge it.
+2. Run the integration suite against the sandbox ([TESTING.md](TESTING.md)); the workflow doesn't have the test keys.
+3. Tag the merged commit on `master` and push the tag:
+
+   ```bash
+   git tag -s rust-sdk/v1.0.0-rc.1 -m "rust-sdk 1.0.0-rc.1"
+   ```
+
+   ```bash
+   git push origin rust-sdk/v1.0.0-rc.1
+   ```
+
+4. Approve the `crates-io` deployment on the workflow run's page.
+
+A published version can't be replaced or deleted, only yanked (`cargo yank --version <version>`). Fix a mistake with the
+next version.
 
 **Check before**
 
@@ -162,17 +188,19 @@ cargo package --list
 cargo publish --dry-run
 ```
 
-Only `src/`, `Cargo.toml`, `README.md` and `LICENSE` are listed. The MSRV job (Rust 1.85) is green.
+Only `src/`, `deployments.json`, `Cargo.toml`, `Cargo.lock`, `README.md`, `LICENSE` and cargo's own
+`Cargo.toml.orig` and `.cargo_vcs_info.json` are listed. The workflow checks this list, and runs the tests on Rust 1.85.
 
 **Check after**
 
-- crates.io shows `1.0.0`; docs.rs builds the documentation (its page shows no build failure).
-- In a new crate: `cargo add polar-offline-licenses@1.0.0`, build with Rust 1.85 and stable, run the README's quick
+- crates.io shows `1.0.0-rc.1`; docs.rs builds the documentation (its page shows no build failure).
+- In a new crate: `cargo add polar-offline-licenses@1.0.0-rc.1`, build with Rust 1.85 and stable, run the README's quick
   start.
-- Sign the exact file crates.io serves and attach it to the GitHub release:
+- Sign the exact file crates.io serves, attach the `.asc` to the draft GitHub release the workflow made, and publish
+  the draft:
 
   ```bash
-  curl -fsSL -o polar-offline-licenses-1.0.0.crate https://static.crates.io/crates/polar-offline-licenses/polar-offline-licenses-1.0.0.crate && gpg --armor --detach-sign polar-offline-licenses-1.0.0.crate
+  curl -fsSL -o polar-offline-licenses-1.0.0-rc.1.crate https://static.crates.io/crates/polar-offline-licenses/polar-offline-licenses-1.0.0-rc.1.crate && gpg --armor --detach-sign polar-offline-licenses-1.0.0-rc.1.crate
   ```
 
 ## GitHub release
